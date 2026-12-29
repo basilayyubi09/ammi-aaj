@@ -103,7 +103,10 @@ function enter() {
   /* notification bhi isi zubaan mein aaye */
   const z = UR.on ? 'ur' : ''; if ((mine.noti?.lang || '') !== z) { const n = { ...mine.noti, lang: z }; mine = { ...mine, noti: n }; saveMine({ noti: n }).catch(() => {}); }
   if (resolve) { resolve(db); resolve = null; }
+  /* jis phone ka naam nahi, us se app khulte hi naam poocho: warna pata nahi chalega kis ne kya kiya */
+  if (!admin && noName() && !naamPoocha) { naamPoocha = true; setTimeout(() => { if (noName() && !$('dlg').open) C.nb({ dataset: { nudge: 1 } }); }, 900); }
 }
+let naamPoocha = false;
 
 /* lana hai aur elaan: jis phone ko access mila hai wo likh sakta hai, chahe menu badalne ki ijazat na ho */
 const canPost = () => admin || mine.ok === true;
@@ -150,7 +153,7 @@ function post(k, T, done) {
 const tick = (id, ok) => { if (!canPost()) return; const p = posts.find(x => x.id === id); if (p) log('l', (ok ? 'Aa gaya: ' : 'Phir se lana hai: ') + p.t); return fs.doc('board/' + id).set({ ok, okBy: myName() }, { merge: true }).catch(fail); };
 
 /* kis ne kya kiya */
-let cleaned = false, lastLog = '', lastAt = 0, lf = { who: '', k: '' };
+let cleaned = false, nud = false, lastLog = '', lastAt = 0, lf = { who: '', k: '' };
 function log(k, t) {
   if (!t || !(k === 'l' || k === 'e' ? canPost() : canWrite()) || (t === lastLog && Date.now() - lastAt < 6e5)) return;
   lastLog = t; lastAt = Date.now();
@@ -234,7 +237,7 @@ function knock() {
     H.open('Naya phone access maang raha hai', wait().map(row).join(''));
   } else if (sheet === 'knock') H.close();
 }
-const row = d => `<div class="box" style="margin:0 0 10px"><h3>${H.esc(d.name || 'Naam nahi likha')}</h3><p style="color:var(--soft);font-size:15px">${H.esc(d.ua || '')}${d.blocked ? ', band kiya hua' : d.ok ? (d.w === false ? ', sirf dekh sakta hai' : '') : ''}</p>
+const row = d => `<div class="box" style="margin:0 0 10px"><h3>${H.esc(d.name || 'Naam nahi likha')}</h3><p style="color:var(--soft);font-size:15px">${H.esc(d.ua || '')}${d.at ? ', ' + ago(ms(d.at)) + ' juda' : ''}${d.blocked ? ', band kiya hua' : d.ok ? (d.w === false ? ', sirf dekh sakta hai' : '') : ''}</p>
   <div class="row" style="margin:10px 0 0">${d.ok ? `<button class="btn two" data-c="dw" data-v="${d.w === false ? 1 : ''}" data-id="${H.esc(d.id)}">${d.w === false ? 'Badalne bhi do' : 'Sirf dekhne do'}</button><button class="btn two" data-c="db" data-id="${H.esc(d.id)}">Band karo</button><button class="btn two" data-c="nb" data-id="${H.esc(d.id)}" style="flex-basis:100%">Naam badlo</button>`
     : `<button class="btn" data-c="do" data-id="${H.esc(d.id)}">Accept karo</button>${d.blocked ? '' : `<button class="btn two" data-c="db" data-id="${H.esc(d.id)}">Mana karo</button>`}`}</div></div>`;
 const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'abhi' : m < 60 ? m + ' minute pehle' : m < 1440 ? Math.round(m / 60) + ' ghante pehle' : Math.round(m / 1440) + ' din pehle'; };
@@ -287,8 +290,8 @@ const C = {
   lg: hist, lf(b) { lf[b.dataset.f] = b.dataset.v; hist(); },
   ms() { const v = $('mn').value.trim().slice(0, 40); if (!v) { $('mn').focus(); return H.toast('Pehle naam likho'); } setName(v); $('mn').value = ''; if (sheet === 'log') hist(); else bell(); H.toast('Naam rakh diya'); },
   /* naam badlo: apna, ya admin kisi phone ka */
-  nb(b) { const id = b.dataset.id || '', d = id ? list.find(x => x.id === id) : mine; sheet = 'naam'; H.open(id ? 'Is phone ka naam' : 'Aap ka naam', `<label for="nn">Naam</label><input type="text" id="nn" maxlength="40" autocomplete="off" value="${H.esc(d?.name || '')}"><button class="btn" data-c="ns" data-id="${H.esc(id)}" style="width:100%;margin-top:14px">Save karo</button>`); $('nn').focus(); },
-  ns(b) { const v = $('nn').value.trim().slice(0, 40), id = b.dataset.id; if (!v) return H.toast('Pehle naam likho'); if (id) { UR.raw(v); list = list.map(x => x.id === id ? { ...x, name: v } : x); dev(id, { name: v }); } else setName(v); bell(); H.toast('Naam rakh diya'); },
+  nb(b) { nud = !!b.dataset.nudge; const id = b.dataset.id || '', d = id ? list.find(x => x.id === id) : mine; sheet = 'naam'; H.open(id ? 'Is phone ka naam' : 'Aap ka naam', `${b.dataset.nudge ? '<p style="margin-bottom:12px">Ek baar apna naam likh do, taake sab ko maloom ho kis ne kya kiya.</p>' : ''}<label for="nn">Naam</label><input type="text" id="nn" maxlength="40" autocomplete="off" value="${H.esc(d?.name || '')}"><button class="btn" data-c="ns" data-id="${H.esc(id)}" style="width:100%;margin-top:14px">Save karo</button>`); $('nn').focus(); },
+  ns(b) { const v = $('nn').value.trim().slice(0, 40), id = b.dataset.id; if (!v) return H.toast('Pehle naam likho'); if (id) { UR.raw(v); list = list.map(x => x.id === id ? { ...x, name: v } : x); dev(id, { name: v }); } else setName(v); if (nud) { nud = false; H.close(); } else bell(); H.toast('Naam rakh diya'); },
   async out() { await auth.signOut(); location.reload(); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) C[b.dataset.c](b); });
