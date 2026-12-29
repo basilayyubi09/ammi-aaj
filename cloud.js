@@ -14,7 +14,7 @@ const gateAsk = () => box(`<h2>Assalamu alaikum</h2><p style="margin:8px 0 14px"
   <button data-c="adm" style="width:100%;margin-top:14px;color:var(--link)">Main admin hoon</button>`);
 const gateWait = d => box(d.blocked
   ? '<h2>Ijazat nahi mili</h2><p style="margin-top:8px">Admin ne is phone ko access nahi diya hai.</p>'
-  : `<h2>Admin ki ijazat ka intezaar</h2><p style="margin:8px 0 0">${H.esc(d.name)}, aapki request pahunch gayi. Admin haan karega to menu yahin khul jayega.</p>`);
+  : `<h2>Admin ki ijazat ka intezaar</h2><p style="margin:8px 0 0">${H.esc(d.name)}, aapki request pahunch gayi. Admin haan karega to menu yahin khul jayega.</p><button data-c="adm" style="width:100%;margin-top:14px;color:var(--link)">Main admin hoon</button>`);
 const gateAdmin = () => box(`<h2>Admin login</h2><form id="af" style="margin-top:12px"><label for="ae">Email</label><input type="email" id="ae" autocomplete="username" style="${INP}">
   <label for="ap" style="margin-top:12px">Password</label><input type="password" id="ap" autocomplete="current-password" style="${INP}"><button class="btn">Login</button></form>
   <button data-c="back" style="width:100%;margin-top:14px;color:var(--link)">Wapas</button>`);
@@ -124,7 +124,7 @@ const C = {
       await fs.doc('devices/' + u.uid).set({ name, ok: false, ua: isIos ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Computer', at: FV.serverTimestamp() });
     } catch (e) { fail(e); }
   },
-  adm: gateAdmin, back: gateAsk, set: settings, pon: pushOn,
+  adm: gateAdmin, back: () => mine.name ? gateWait(mine) : gateAsk(), set: settings, pon: pushOn,
   nt(b) { const n = { m: false, t: false, ...mine.noti, [b.dataset.v]: !mine.noti?.[b.dataset.v] }; mine = { ...mine, noti: n }; saveMine({ noti: n }).catch(fail); settings(); },
   do: b => dev(b.dataset.id, { ok: true, blocked: false }), db: b => dev(b.dataset.id, { ok: false, blocked: true }), dw: b => dev(b.dataset.id, { w: !!b.dataset.v }),
   async out() { await auth.signOut(); location.reload(); }

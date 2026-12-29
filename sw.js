@@ -1,4 +1,4 @@
-const C='ammi-7',F=['./','index.html','data.json','manifest.webmanifest','figtree.woff2','icon-192.png','icon-512.png','icon-180.png','config.js','cloud.js',...['app','auth','firestore','messaging'].map(x=>`fb/firebase-${x}-compat.js`)];
+const C='ammi-8',F=['./','index.html','data.json','manifest.webmanifest','figtree.woff2','icon-192.png','icon-512.png','icon-180.png','config.js','cloud.js',...['app','auth','firestore','messaging'].map(x=>`fb/firebase-${x}-compat.js`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 /* pehle internet se naya version, internet na ho to phone wala */

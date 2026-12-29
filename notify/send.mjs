@@ -11,20 +11,20 @@ const { key, hour } = ist(), kind = process.env.KIND || (hour >= 6 && hour < 11 
 
 const devs = (await db.collection('devices').get()).docs.map(d => ({ id: d.id, ...d.data() }));
 async function push(list, msg) {
-  const L = list.filter(d => d.tok); if (!L.length) return console.log('Kisi phone par notification chalu nahi:', msg.title);
+  const L = list.filter(d => d.tok); if (!L.length) { console.log('Kisi phone par notification chalu nahi:', msg.title); return false; }
   const r = await getMessaging().sendEachForMulticast({ tokens: L.map(d => d.tok), data: { ...msg, url }, webpush: { headers: { Urgency: 'high', TTL: '10800' } } });
   console.log(`${msg.title}: ${r.successCount} gayi, ${r.failureCount} nahi gayi`);
   await Promise.all(r.responses.map((x, i) => /registration-token-not-registered|invalid-argument/.test(x.error?.code || '') ? db.doc('devices/' + L[i].id).set({ tok: null }, { merge: true }) : 0));
 }
 
 const ref = db.doc('sys/sent'), sent = (await ref.get()).data() || {};
-if (kind && sent[kind] !== key) {
+if (kind && (process.env.KIND || sent[kind] !== key)) {
   const G = Object.fromEntries((await db.collection('ghar').get()).docs.map(d => [d.id, d.data()]));
   const msg = kind === 'm' ? morning(G, key) : evening(G, key);
-  if (msg) { await push(devs.filter(d => d.ok && d.noti?.[kind]), msg); await ref.set({ [kind]: key }, { merge: true }); }
+  if (msg && await push(devs.filter(d => d.ok && d.noti?.[kind]), msg) !== false) { await ref.set({ [kind]: key }, { merge: true }); }
 }
 const fresh = devs.filter(d => !d.ok && !d.blocked && !(sent.asked || []).includes(d.id));
-if (fresh.length) {
+if (fresh.length && devs.some(d => d.admin && d.tok)) {
   await push(devs.filter(d => d.admin), { title: 'Naya phone access maang raha hai', body: fresh.map(d => String(d.name).slice(0, 40)).join(', ') });
   await ref.set({ asked: [...(sent.asked || []), ...fresh.map(d => d.id)].slice(-200) }, { merge: true });
 }
