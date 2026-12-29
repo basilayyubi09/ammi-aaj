@@ -105,13 +105,14 @@ function groups(L) {
 }
 const TICK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 4 4 8-8"/></svg>';
 const lrow = p => `<button class="lr${p.ok ? ' ok' : ''}" data-c="${p.ok ? 'pr' : 'pd'}" data-id="${H.esc(p.id)}" aria-label="${H.esc(p.t)}, ${p.ok ? 'phir se lana hai' : 'aa gaya'}"><i>${TICK}</i><span>${H.esc(p.t)}${p.ok ? (p.okBy ? `<small>${H.esc(p.okBy)} laya</small>` : '') : p.by ? `<small>${H.esc(p.by)}</small>` : ''}</span></button>`;
+const lrowX = p => admin || p.from === myId ? `<div class="lx">${lrow(p)}<button data-c="py" data-id="${H.esc(p.id)}" aria-label="${H.esc(p.t)} list se hatao">×</button></div>` : lrow(p);
 const nameBox = () => noName() ? '<label for="pn">Aap ka naam (sirf ek baar)</label><input type="text" id="pn" maxlength="40" autocomplete="name">' : '';
 const COMMON = ['Doodh', 'Dahi', 'Anda', 'Pav', 'Pyaz', 'Tamatar', 'Aloo', 'Hara dhaniya', 'Hara mircha', 'Nimbu', 'Adrak', 'Lasun', 'Gosht', 'Chicken', 'Kheema', 'Tel', 'Atta', 'Chawal', 'Shakkar', 'Chai patti'];
 let pick = [];
 function lanaList() {
   const L = open_(), D = (posts || []).filter(p => p.k === 'l' && p.ok).slice(0, 12), W = canWrite();
-  $('bl').innerHTML = (L.length ? `<div class="lb">Ye lana hai (${L.length})</div>${W ? '<p style="color:var(--soft)">Jo aa jaye us par dabao.</p>' : ''}${L.map(lrow).join('')}<div class="row"><a class="btn two" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('*Ye lana hai*\n' + L.map(p => '- ' + p.t).join('\n'))}">List WhatsApp pe bhejo</a></div>` : '')
-    + (D.length ? `<div class="lb">Aa gaya</div>${D.map(lrow).join('')}` : '');
+  $('bl').innerHTML = (L.length ? `<div class="lb">Ye lana hai (${L.length})</div>${W ? '<p style="color:var(--soft)">Jo aa jaye us par dabao.</p>' : ''}${L.map(lrowX).join('')}<div class="row"><a class="btn two" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('*Ye lana hai*\n' + L.map(p => '- ' + p.t).join('\n'))}">List WhatsApp pe bhejo</a></div>` : '')
+    + (D.length ? `<div class="lb">Aa gaya</div>${D.map(lrowX).join('')}` : '');
 }
 function lana() {
   sheet = 'lana'; pick = [];
@@ -234,6 +235,7 @@ const C = {
   pg() { const t = $('pe').value.trim().slice(0, 200); if (!t) return H.toast('Pehle elaan likho'); post('e', [t], 'Elaan ho gaya, sab ko khabar jayegi'); },
   pd(b) { const id = b.dataset.id, p = posts.find(x => x.id === id); if (!p || !canWrite()) return tick(id, true); tick(id, true); H.toast(p.t + ' aa gaya', () => tick(id, false)); },
   pr: b => tick(b.dataset.id, false),
+  py(b) { fs.doc('board/' + b.dataset.id).delete().catch(fail); H.toast('List se hata diya'); },
   px(b) { fs.doc('board/' + b.dataset.id).delete().catch(fail); H.toast('Elaan hata diya'); },
   async out() { sessionStorage.setItem('ammi-out', 1); await auth.signOut(); location.reload(); }
 };
@@ -243,7 +245,7 @@ document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e
 $('dlg').addEventListener('close', () => sheet = '');
 
 const st = document.createElement('style');
-st.textContent = '.lr{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;width:100%;min-height:48px;padding:6px 0;text-align:left;border-bottom:1px solid var(--line)}.lr i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--soft);display:grid;place-items:center}.lr i .ic{width:18px;opacity:0}.lr small,.el small{display:block;font-size:14px;font-weight:500;color:var(--soft)}.lr.ok span{color:var(--soft);text-decoration:line-through}.lr.ok i{background:var(--anaar);box-shadow:none;color:#fff}.lr.ok .ic{opacity:1!important}.el{display:flex;gap:10px;align-items:start;padding:12px 14px;border-radius:16px;background:light-dark(#fae3e9,#4a1626);margin-bottom:10px;font-weight:700;overflow-wrap:anywhere}.el p{flex:1;white-space:pre-line}.el button{width:44px;margin:-8px -8px -8px 0;font-size:22px}section.bd .row{margin:0}section.bd .btn{width:auto;margin:0;padding-inline:10px}section.bd .lr+.row{margin-top:12px}.gate nav,.gate #bhejo,.gate #strip,.gate #bell,.gate #inst{display:none!important}#bell{position:relative}#bn{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--zaf);color:#2a0b14;font-size:13px;line-height:22px;text-align:center}';
+st.textContent = '.lx{display:grid;grid-template-columns:1fr 44px;border-bottom:1px solid var(--line)}.lx .lr{border:0}.lx>button:last-child{font-size:22px;color:var(--soft)}.lr{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;width:100%;min-height:48px;padding:6px 0;text-align:left;border-bottom:1px solid var(--line)}.lr i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--soft);display:grid;place-items:center}.lr i .ic{width:18px;opacity:0}.lr small,.el small{display:block;font-size:14px;font-weight:500;color:var(--soft)}.lr.ok span{color:var(--soft);text-decoration:line-through}.lr.ok i{background:var(--anaar);box-shadow:none;color:#fff}.lr.ok .ic{opacity:1!important}.el{display:flex;gap:10px;align-items:start;padding:12px 14px;border-radius:16px;background:light-dark(#fae3e9,#4a1626);margin-bottom:10px;font-weight:700;overflow-wrap:anywhere}.el p{flex:1;white-space:pre-line}.el button{width:44px;margin:-8px -8px -8px 0;font-size:22px}section.bd .row{margin:0}section.bd .btn{width:auto;margin:0;padding-inline:10px}section.bd .lr+.row{margin-top:12px}.gate nav,.gate #bhejo,.gate #strip,.gate #bell,.gate #inst{display:none!important}#bell{position:relative}#bn{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--zaf);color:#2a0b14;font-size:13px;line-height:22px;text-align:center}';
 document.head.append(st);
 
 window.CLOUD = {
