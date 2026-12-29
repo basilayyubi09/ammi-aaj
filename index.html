@@ -223,6 +223,15 @@ const clone=x=>JSON.parse(JSON.stringify(x)),isO=x=>x&&typeof x==='object'&&!Arr
 const merge=(a,b)=>{for(const k in b)if(isO(b[k])&&isO(a[k]))merge(a[k],b[k]);else a[k]=clone(b[k]);return a};
 const rebuild=()=>{M=clone(base);for(const p of pend)merge(M[p.id]??={},p.patch)};
 const items=()=>M.dishes?.items||{},all=()=>Object.entries(items()).filter(([,d])=>d&&!d.off&&d.name).map(([id,d])=>({id,meals:[],days:[],freq:'normal',with:[],opt:[],occ:{},...d})).map(d=>d.days.length===1&&d.days[0]===5?{...d,days:[],meals:[],occ:{...d.occ,jumma:[...new Set([...(d.occ.jumma||[]),...d.meals])]}}:d);
+/* badlaav ko ek jumle mein: "Kis ne kya kiya" ke liye */
+const note_=(k,t)=>window.CLOUD?.log?.(k,t);
+function descr(W){const C=[];let oc=null;
+  for(const k in W)for(const m in W[k])if(m==='occ'){if((W[k].occ||'')!==(day(k).occ||''))(oc??=[W[k].occ,[]])[1].push(k)}else{const a=full(day(k)[m]),b=full(W[k][m]);if(a!==b)C.push([k,m,a,b])}
+  const dn=k=>DAY[dow(k)]+' '+short(k),sp=L=>{L=[...new Set(L)].sort();return L.length>1?dn(L[0])+' se '+dn(L.at(-1)):dn(L[0])};
+  if(oc)return (oc[0]?occT(oc[0])+' lagaya: ':'Aam din kiya: ')+sp(oc[1]);
+  if(!C.length)return'';
+  if(C.length===1){const[k,m,a,b]=C[0];return dn(k)+', '+ML(k,m)+': '+(b||'khali kiya')+(a?' (pehle '+a+')':'')}
+  return 'Naya menu banaya: '+sp(C.map(x=>x[0]))}
 /* khaas mauqe */
 let OV={};const OCC=()=>({...OCC0,...Object.fromEntries(Object.entries(M.dishes?.occ||{}).filter(([,o])=>o&&!o.off).map(([i,o])=>[i,o.name]))});
 const occOf=k=>{const o=k in OV?OV[k]:day(k).occ;return o&&OCC()[o]?o:''};
@@ -276,10 +285,12 @@ function make(keys,want,not){
     (W[k]??={})[m]=best?{id:best.id,t:best.name,p:false,x:xs}:null;if(best)(H[best.id]??=[]).push(n)}
   return W;
 }
-function savePlan(W,msg){
-  const N={},O={};for(const k in W)for(const m in W[k]){const id='plan-'+k.slice(0,7);((N[id]??={days:{}}).days[k]??={})[m]=W[k][m];((O[id]??={days:{}}).days[k]??={})[m]=m==='occ'?day(k).occ||'':day(k)[m]?{p:false,x:null,...day(k)[m]}:null}
+function savePlan(W,msg,what){
+  const ds=what===undefined?descr(W):what,by=window.CLOUD?.me?.(),n1=Object.values(W).flatMap(Object.keys).length===1;if(by)for(const k in W)for(const m in W[k])if(isO(W[k][m]))W[k][m]={...W[k][m],by,at:Date.now(),h:n1};
+  note_('m',ds);
+  const N={},O={};for(const k in W)for(const m in W[k]){const id='plan-'+k.slice(0,7);((N[id]??={days:{}}).days[k]??={})[m]=W[k][m];((O[id]??={days:{}}).days[k]??={})[m]=m==='occ'?day(k).occ||'':day(k)[m]?{p:false,x:null,by:null,at:null,h:null,...day(k)[m]}:null}
   O_=clone(O);for(const id in N)write(id,N[id]);draw();
-  if(msg){undoF=()=>{for(const id in O_)write(id,O_[id])};toast(msg)}
+  if(msg){undoF=()=>{for(const id in O_)write(id,O_[id]);if(ds)note_('m','Wapas liya: '+ds)};toast(msg)}
 }
 let O_;
 const fill=(keys,msg)=>{if(!ready())return;if(!all().length){go('add');return}savePlan(make(keys.filter(k=>k>=today()),s=>!s),msg)};
@@ -293,7 +304,9 @@ const badge=k=>(k===today()?'<span class="tag">Aaj</span>':k===add(today(),1)?'<
 const otag=k=>occOf(k)?`<span class="tag j">${esc(OCC()[occOf(k)])}</span>`:'';
 const gaps=w=>w.some(k=>k>=today()&&slots(k).some(m=>!day(k)[m]));
 const preps=j=>{const o=new Map();for(const m of slots(j)){const s=day(j)[m];if(s)for(const i of[s.id,...ex(s)]){const d=items()[i];if(d?.prep&&!d.off)o.set(d.name,d.prep)}}return[...o]};
-const card=(k,m)=>{const s=day(k)[m],dd=s?.id&&all().find(d=>d.id===s.id),rk=dd?rank(dd,k,m):0,sp=rk===2?'Jumma special':rk===3&&occOf(k)!=='ramzan'?OCC()[occOf(k)].split(',')[0]+' special':'',n=nm(s),now=k===today()&&m===nowMeal();return `<div class="meal${now?' now':''}"><button class="mb" data-a="slot" data-k="${k}" data-m="${m}">${pic(n,T(s))}<span><small>${ML(k,m)}${now?', abhi':''}${sp?', '+esc(sp):''}</small><strong>${esc(n||'Abhi khali hai')}</strong></span><i>${n?'Badlo':'Chuno'}</i></button><div class="sd"><button class="sy" data-a="say" data-k="${k}" data-m="${m}" aria-label="Suno"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>${ex(s).map(e=>`<button class="in" data-a="tog" data-k="${k}" data-m="${m}" data-e="${esc(e)}" aria-label="${esc(xn(e))} hatao">${pic(xn(e),items()[e]?.type||guess(xn(e)))}${esc(xn(e))}</button>`).join('')}${m==='meetha'?'':opts(k,m).slice(0,5).map(d=>`<button class="op" data-a="tog" data-k="${k}" data-m="${m}" data-e="${esc(d.id)}">+ ${esc(d.name)}</button>`).join('')}${m==='meetha'||k<today()||ex(s).some(isLo)?'':`<button class="op" data-a="xs" data-k="${k}" data-m="${m}">+ Bacha hua</button>`}<button class="mo2" data-a="xs" data-k="${k}" data-m="${m}">Aur jodo</button></div></div>`};
+/* kis ne badla: har khane par naam, aur poori list "Kis ne kya kiya" mein */
+const who=s=>{if(!s?.by||!window.CLOUD?.ago)return'';UR.raw(s.by);return `<small class="wh">${esc(s.by)} ne ${s.h?'badla':'banaya'}, ${CLOUD.ago(s.at)}</small>`};
+const card=(k,m)=>{const s=day(k)[m],dd=s?.id&&all().find(d=>d.id===s.id),rk=dd?rank(dd,k,m):0,sp=rk===2?'Jumma special':rk===3&&occOf(k)!=='ramzan'?OCC()[occOf(k)].split(',')[0]+' special':'',n=nm(s),now=k===today()&&m===nowMeal();return `<div class="meal${now?' now':''}"><button class="mb" data-a="slot" data-k="${k}" data-m="${m}">${pic(n,T(s))}<span><small>${ML(k,m)}${now?', abhi':''}${sp?', '+esc(sp):''}</small><strong>${esc(n||'Abhi khali hai')}</strong>${who(s)}</span><i>${n?'Badlo':'Chuno'}</i></button><div class="sd"><button class="sy" data-a="say" data-k="${k}" data-m="${m}" aria-label="Suno"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>${ex(s).map(e=>`<button class="in" data-a="tog" data-k="${k}" data-m="${m}" data-e="${esc(e)}" aria-label="${esc(xn(e))} hatao">${pic(xn(e),items()[e]?.type||guess(xn(e)))}${esc(xn(e))}</button>`).join('')}${m==='meetha'?'':opts(k,m).slice(0,5).map(d=>`<button class="op" data-a="tog" data-k="${k}" data-m="${m}" data-e="${esc(d.id)}">+ ${esc(d.name)}</button>`).join('')}${m==='meetha'||k<today()||ex(s).some(isLo)?'':`<button class="op" data-a="xs" data-k="${k}" data-m="${m}">+ Bacha hua</button>`}<button class="mo2" data-a="xs" data-k="${k}" data-m="${m}">Aur jodo</button></div></div>`};
 const dcard=k=>`<section class="dc ${k===today()?'today':(k<today()?'old ':'')+(dow(k)===5?'fri':'')}" data-day="${k}"><div><span>${DAY[dow(k)]}, ${short(k)}</span><button class="sy" data-a="say" data-k="${k}" aria-label="Is din ka menu suno"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>${otag(k)}${k===today()||k===add(today(),1)?badge(k).split('</span>')[0]+'</span>':''}</div>${slots(k).map(m=>{const s=day(k)[m],n=nm(s);return `<button class="mr" data-a="slot" data-k="${k}" data-m="${m}">${pic(n,T(s))}<small>${ML(k,m)}</small><span><strong>${esc(n||'Khali')}</strong>${ex(s).length?`<small>+ ${esc(ex(s).map(xn).join(', '))}</small>`:''}</span><small>${s?.p?'pakka':''}</small></button>`}).join('')}</section>`;
 const chev=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${n<0?'m15 5-7 7 7 7':'m9 5 7 7-7 7'}"/></svg>`;
 const acts=(w,x)=>w.at(-1)<today()?'':`<div class="row"><button class="btn two" data-a="${gaps(w)?'fill':'redo'}${x}">${gaps(w)?'Khali din bharo':'Naya menu banao'}</button></div>`;
@@ -339,7 +352,7 @@ function pickList(){const v0=($('find')?.value||'').trim(),l=v0.toLowerCase(),v=
   const L=all().filter(d=>l?hit(d.name,l):rank(d,k,m)).sort((a,b)=>rank(b,k,m)-rank(a,k,m)||a.name.localeCompare(b.name));
   $('pl').innerHTML=(v&&!L.some(d=>d.name.toLowerCase()===v.toLowerCase())?`<button class="dl" data-a="txt" data-t="${esc(v)}">${pic(v,guess(v))}<span>"${esc(v)}" likh do<br><small>Sirf is din ke liye</small></span></button>`:'')+L.map(d=>`<button class="dl" data-a="set" data-id="${esc(d.id)}">${pic(d.name,d.type)}<span>${esc(d.name)}${rank(d,k,m)>1?`<br><small style="color:var(--link)">${rank(d,k,m)===3?esc(OCC()[occOf(k)]):'Jumma special'}</small>`:''}</span><small>${last(d.id,k)}</small></button>`).join('')}
 function slotSheet(k,m){cur={k,m};const s=day(k)[m];
-  open(`${DAY[dow(k)]} ${short(k)}, ${ML(k,m)}`,`<div class="cur">${pic(nm(s),T(s))}<span>${esc(nm(s)||'Abhi khali hai')}</span></div><div class="row"><button class="btn" data-a="other">Koi aur batao</button><button class="btn two" data-a="clear">Khali karo</button></div><button class="btn two" style="width:100%;margin-bottom:12px" data-a="xs" data-k="${k}" data-m="${m}">${ex(s).length?'Saath mein: '+esc(ex(s).map(xn).join(', ')):'Saath mein kuch jodo'}</button><div class="chips wrap">${['Dawat hai','Bahar se','Sirf bacha hua khana'].map(t=>`<button data-a="txt" data-t="${t}">${t}</button>`).join('')}</div><label for="find">Ya khud chuno</label><input type="text" id="find" placeholder="Dish ka naam likho" autocomplete="off"><div id="pl" style="margin-top:10px"></div>`);pickList()}
+  open(`${DAY[dow(k)]} ${short(k)}, ${ML(k,m)}`,`<div class="cur">${pic(nm(s),T(s))}<span>${esc(nm(s)||'Abhi khali hai')}${who(s)}</span></div><div class="row"><button class="btn" data-a="other">Koi aur batao</button><button class="btn two" data-a="clear">Khali karo</button></div><button class="btn two" style="width:100%;margin-bottom:12px" data-a="xs" data-k="${k}" data-m="${m}">${ex(s).length?'Saath mein: '+esc(ex(s).map(xn).join(', ')):'Saath mein kuch jodo'}</button><div class="chips wrap">${['Dawat hai','Bahar se','Sirf bacha hua khana'].map(t=>`<button data-a="txt" data-t="${t}">${t}</button>`).join('')}</div><label for="find">Ya khud chuno</label><input type="text" id="find" placeholder="Dish ka naam likho" autocomplete="off"><div id="pl" style="margin-top:10px"></div>`);pickList()}
 /* bacha hua: kal ke khane, aur aaj ke pehle wale khane */
 const isLo=e=>/^t:(Kal ka |Nashte ka |Dopahar ka )/.test(e);
 function lefts(k,m){const L=[],y=add(k,-1),put=(s,w)=>{if(s)for(const n of[nm(s),...ex(s).filter(e=>!isLo(e)&&items()[e]?.type!=='saath').map(xn)])if(n&&!/^(Dawat hai|Bahar se|Kal ka )/.test(n)&&!L.includes(w+n))L.push(w+n)};
@@ -414,7 +427,7 @@ const uid=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function addDishes(L){const B=byName(),o={},I={},un=(a,b)=>[...new Set([...(a||[]),...(b||[])])];let c=0;
   for(const d of L){const l=d.name.toLowerCase(),h=B[l];if(!h){const i=uid();o[i]=B[l]=clone(d);c++;continue}if(has(h,d))continue;
     h.meals=un(h.meals,d.meals);h.occ={...h.occ};for(const k in d.occ)h.occ[k]=un(h.occ[k],d.occ[k]);if(h.id){if(!I[h.id])c++;I[h.id]=1;o[h.id]={meals:h.meals,days:h.days,occ:h.occ}}}
-  if(c)write('dishes',{items:o});return c}
+  if(c){write('dishes',{items:o});const N=[...new Set(L.map(d=>d.name))];note_('d','Dish add ki: '+N.slice(0,6).join(', ')+(N.length>6?' aur '+(N.length-6):''))}return c}
 function added(n){undoF=null;if(!n)return toast('Ye dishes pehle se hain');if(S.cat==='saath')return toast(n+(n>1?' cheezein':' cheez')+' add ho gayi. Kisi khane mein "Aur jodo" dabao.');
   const J=JM[S.cat],oc=S.cat.startsWith('o:')&&S.cat.slice(2);
   const fut=Object.keys(M).filter(p=>p.startsWith('plan-')).flatMap(p=>Object.keys(M[p].days||{})).filter(k=>k>today()&&(J?dow(k)===5:!oc||occOf(k)===oc)).sort();
@@ -481,28 +494,28 @@ selAdd(){if(!ready())return;const L=S.sel.map(x=>{const[c,n]=x.split('|');return
 ownAdd(){if(!ready())return;const L=S.own.split(/[,\n،]+/).map(x=>UR.ro(x.trim().replace(/\s+/g,' ').slice(0,60))).filter(Boolean).map(x=>mk(x[0].toUpperCase()+x.slice(1),S.cat));if(!L.length){undoF=null;$('own').focus();return toast('Pehle dish ka naam likho')}S.own='';$('own').value='';$('own').blur();const n=addDishes(L);draw();added(n)},
 fillW:()=>fill(wkOf(S.k),'Menu ban gaya'),redoW:()=>redo(wkOf(S.k),'Naya menu ban gaya'),fillM:()=>fill(month(S.mo),'Menu ban gaya'),redoM:()=>redo(month(S.mo),'Naya menu ban gaya'),
 slot:e=>slotSheet(e.k,e.m),xs:e=>xSheet(e.k,e.m),tog:e=>ready()&&tog(e.k,e.m,e.e,1),xt(e){if(!ready())return;const n=e.e.startsWith('t:')&&!ex(day(cur.k)[cur.m]).includes(e.e);tog(cur.k,cur.m,e.e);if(n)$('fx').value='';xList();xBar()},
-always(){if(!ready())return;const s=day(cur.k)[cur.m],n=items()[s.id].name;write('dishes',{items:{[s.id]:{with:ex(s).filter(e=>!isLo(e))}}});undoF=null;xBar();draw();toast('Ab '+n+' ke saath har baar aayega')},
+always(){if(!ready())return;const s=day(cur.k)[cur.m],n=items()[s.id].name;write('dishes',{items:{[s.id]:{with:ex(s).filter(e=>!isLo(e))}}});note_('d',n+' ke saath har baar: '+(ex(s).filter(e=>!isLo(e)).map(xn).join(', ')||'kuch nahi'));undoF=null;xBar();draw();toast('Ab '+n+' ke saath har baar aayega')},
 set:e=>setSlot({id:e.id,t:items()[e.id].name,p:true,x:null},'Badal diya'),txt(e){const{k,m}=cur;setSlot({id:'',t:e.t,p:true,x:null},'Likh diya');if(e.t==='Dawat hai')tell(k,'txt',m)},clear:()=>setSlot(null,'Khali kar diya'),
 other(){if(!ready())return;const{k,m}=cur,s=make([k],(s,_,x)=>x===m,day(k)[m]?.id)[k]?.[m];if(!s)return undoF=null,toast('Is waqt ke liye aur dish nahi hai');savePlan({[k]:{[m]:s}});slotSheet(k,m)},
 undo(){const f=undoF;undoF=null;$('toast').hidden=true;f?.();draw()},
 edit(e){F={prep:'',...clone(all().find(d=>d.id===e.id))};form()},
 rout(){RT={d:'x',m:'dopahar'};routSheet()},rd(e){RT.d=e.v;routSheet()},rm(e){RT.m=e.v;routSheet()},
-rt(e){if(!ready())return;const k=RT.d+RT.m,L=rout()[k]||[];write('dishes',{rout:{[k]:L.includes(e.v)?L.filter(x=>x!==e.v):[...L,e.v]}});routSheet()},
-rs(){if(!ready())return;write('dishes',{rout:{side:rout().side===false}});routSheet()},
+rt(e){if(!ready())return;const k=RT.d+RT.m,L=rout()[k]||[];write('dishes',{rout:{[k]:L.includes(e.v)?L.filter(x=>x!==e.v):[...L,e.v]}});note_('d','Ghar ka routine badla');routSheet()},
+rs(){if(!ready())return;write('dishes',{rout:{side:rout().side===false}});note_('d','Ghar ka routine badla');routSheet()},
 rgo(){if(!ready())return;const f=Object.keys(M).filter(p=>p.startsWith('plan-')).flatMap(p=>Object.keys(M[p].days||{})).filter(k=>k>today()).sort();close();savePlan(make(f.length?f:range(add(today(),1),add(today(),30)),s=>!s||!s.p),'Kal se naya menu ban gaya')},
 occ:e=>occSheet(e.k),oo(e){O.o=e.o;occDraw()},on(e){O.n=+e.n;occDraw()},
 oset(){if(!ready())return;const{k,o,n}=O;close();putOcc(range(k,add(k,n-1)),o,OCC()[o]+' ka menu lag gaya')},
 oclr(){if(!ready())return;const{k}=O,o=occOf(k),ks=[];for(let x=k;occOf(x)===o&&ks.length<O.n;x=add(x,1))ks.push(x);close();putOcc(ks,'','Aam din kar diya')},
 oadd(){S.cat='o:'+O.o;S.aq='';close();go('add')},
 newOcc(){open('Naya mauqa',`<label for="on">Mauqe ka naam</label><input type="text" id="on" placeholder="Jaise: Aqiqah, Shaadi, Safar" maxlength="30" autocomplete="off"><button class="btn" data-a="saveOcc" style="width:100%;margin-top:14px">Add karo</button>`);$('on').focus()},
-saveOcc(){if(!ready())return;undoF=null;const n=UR.ro($('on').value.trim().slice(0,30));if(!n)return toast('Mauqe ka naam likho');if(Object.values(OCC()).some(x=>x.toLowerCase()===n.toLowerCase()))return toast('Ye mauqa pehle se hai');const i='m'+uid();write('dishes',{occ:{[i]:{name:n}}});S.cat='o:'+i;close();go('add');toast('Ab "'+n+'" ki dishes add karo')},
-delOcc(e){if(!ready())return;const n=OCC()[e.o];write('dishes',{occ:{[e.o]:{off:true}}});S.cat='nashta';draw();undoF=()=>write('dishes',{occ:{[e.o]:{off:false}}});toast('"'+n+'" hata diya')},
+saveOcc(){if(!ready())return;undoF=null;const n=UR.ro($('on').value.trim().slice(0,30));if(!n)return toast('Mauqe ka naam likho');if(Object.values(OCC()).some(x=>x.toLowerCase()===n.toLowerCase()))return toast('Ye mauqa pehle se hai');const i='m'+uid();write('dishes',{occ:{[i]:{name:n}}});note_('d','Naya mauqa banaya: '+n);S.cat='o:'+i;close();go('add');toast('Ab "'+n+'" ki dishes add karo')},
+delOcc(e){if(!ready())return;const n=OCC()[e.o];write('dishes',{occ:{[e.o]:{off:true}}});note_('d','Mauqa hataya: '+n);S.cat='nashta';draw();undoF=()=>{write('dishes',{occ:{[e.o]:{off:false}}});note_('d','Wapas liya: '+n)};toast('"'+n+'" hata diya')},
 fo(e){const o=e.o;F.occ[o]=F.occ[o]?.length?[]:F.type==='meetha'?['meetha']:o==='ramzan'?['dopahar']:['dopahar','raat'];form()},
 fs(e){if(e.f.startsWith('occ:')){const o=e.f.slice(4),L=F.occ[o]||[];F.occ[o]=L.includes(e.v)?L.filter(x=>x!==e.v):[...L,e.v];form();return}const v=e.f==='days'?+e.v:e.v;if(Array.isArray(F[e.f]))F[e.f]=F[e.f].includes(v)?F[e.f].filter(x=>x!==v):[...F[e.f],v];else F[e.f]=v;form();$('dlgB').querySelector(`[data-f="${e.f}"][data-v="${e.v}"]`)?.focus({preventScroll:true})},
-save(){if(!ready())return;undoF=null;if(!F.name.trim())return toast('Dish ka naam likho');if(!F.meals.length&&!Object.values(F.occ).some(x=>x.length))return toast('Kab banti hai, wo chuno');const{id,...d}=F;write('dishes',{items:{[id]:{...d,name:d.name.trim()}}});close();draw();toast('Save ho gaya')},
-del(){if(!ready())return;const id=F.id,n=F.name;write('dishes',{items:{[id]:{off:true}}});
+save(){if(!ready())return;undoF=null;if(!F.name.trim())return toast('Dish ka naam likho');if(!F.meals.length&&!Object.values(F.occ).some(x=>x.length))return toast('Kab banti hai, wo chuno');const{id,...d}=F,was=items()[id]?.name||'',now=d.name.trim();note_('d','Dish badli: '+now+(was&&was!==now?' (pehle '+was+')':''));write('dishes',{items:{[id]:{...d,name:d.name.trim()}}});close();draw();toast('Save ho gaya')},
+del(){if(!ready())return;const id=F.id,n=F.name;write('dishes',{items:{[id]:{off:true}}});note_('d','Dish hatayi: '+n);
   const ks=[];for(const p in M)if(p.startsWith('plan-'))for(const k in M[p].days||{})if(k>=today())ks.push(k);
-  close();savePlan(make(ks.sort(),s=>s?.id===id),n+' hata di');const f=undoF;undoF=()=>{write('dishes',{items:{[id]:{off:false}}});f?.()}},
+  close();savePlan(make(ks.sort(),s=>s?.id===id),n+' hata di','');const f=undoF;undoF=()=>{write('dishes',{items:{[id]:{off:false}}});note_('d','Wapas liya: '+n);f?.()}},
 share:e=>share(e.p||(S.tab==='aaj'?S.k===today()?'aaj':S.k===add(today(),1)?'kal':'din':S.tab)),photo,async copy(){undoF=null;try{await navigator.clipboard.writeText(text(S.per));toast('Copy ho gaya. WhatsApp mein paste karo.')}catch{toast('Copy nahi hua. Upar ka text daba kar copy karo.')}}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset,b);else if(e.target===$('dlg'))close()});
@@ -525,7 +538,7 @@ async function start(d){
   const tm=setTimeout(()=>note('Menu tak pahunch nahi pa rahe. Internet dekho, page khula rakho.'),10000);
   const u=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);u('downloads').then(x=>dl=x);u('tts').then(x=>tts=x);try{S.lis=!!localStorage.getItem('ajkp-lis')}catch{}lisUI();
   const stored=()=>{try{return JSON.parse(localStorage.getItem('ajkp'))}catch{}};
-  if(APP&&window.CLOUD){clearTimeout(tm);inst();db=await CLOUD.start({esc,open,close,upcoming,today,draw,toast:(t,u)=>{undoF=u||null;toast(t)},local:async()=>stored()?.dishes?stored():(await fetch('data.json')).json()})}else db=await u('db');
+  if(APP&&window.CLOUD){clearTimeout(tm);inst();db=await CLOUD.start({esc,name:d=>DAY[d.getDay()]+' '+short(K(d)),open,close,upcoming,today,draw,toast:(t,u)=>{undoF=u||null;toast(t)},local:async()=>stored()?.dishes?stored():(await fetch('data.json')).json()})}else db=await u('db');
   const done=()=>{clearTimeout(tm);note(local&&!APP?'Yahan jo likhoge wo sirf isi phone mein save hoga.':'');live=true;draw();inst();if(S.tab==='hafta')toDay(S.k);if(d?.F&&!F){F=d.F;d=null;form()}};
   if(!db){local=true;try{base=JSON.parse(localStorage.getItem('ajkp'))||{}}catch{}if(APP&&!base.dishes){try{base=await(await fetch('data.json')).json();localStorage.setItem('ajkp',JSON.stringify(base))}catch{}}else if(APP)try{/* naye version ki nayi dishes jodo, purani ko mat chhedo */const n=await(await fetch('data.json')).json();if((n.dishes.v||0)>(base.dishes.v||0)){const N=new Set(Object.values(base.dishes.items).filter(x=>x&&!x.off).map(x=>x.name?.toLowerCase()));for(const i in n.dishes.items){const x=n.dishes.items[i];if(!(i in base.dishes.items)&&!x.off&&!N.has(x.name.toLowerCase()))base.dishes.items[i]=x}base.dishes.v=n.dishes.v;localStorage.setItem('ajkp',JSON.stringify(base))}}catch{}rebuild();if(APP)navigator.storage?.persist?.();return done()}
   db.collection('ghar').onSnapshot(s=>{const b={};for(const x of s.docs)b[x.id]=clone(x.data()||{});base=b;rebuild();if(!s.metadata.fromCache&&!live)done();else draw()},()=>{clearTimeout(tm);live=false;note('Connection toot gaya. Page band kar ke dobara kholo.')});

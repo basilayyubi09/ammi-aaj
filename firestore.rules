@@ -63,5 +63,21 @@ service cloud.firestore {
         && request.resource.data.okBy is string && request.resource.data.okBy.size() <= 40;
       allow delete: if admin() || (known() && resource.data.from == request.auth.uid);
     }
+
+    // Kis ne kya kiya: naam phone ke apne naam se milna chahiye, likhne ke baad koi badal nahi sakta
+    match /log/{id} {
+      allow read: if admin() || known();
+      allow create: if (admin() || (known()
+          && request.resource.data.from == request.auth.uid
+          && request.resource.data.by == me().get('name', '')
+          && (request.resource.data.k in ['l', 'e'] || me().get('w', true) != false)))
+        && request.resource.data.keys().hasOnly(['k', 't', 'by', 'from', 'at'])
+        && request.resource.data.k in ['m', 'd', 'l', 'e']
+        && request.resource.data.t is string && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 300
+        && request.resource.data.by is string && request.resource.data.by.size() <= 40
+        && request.resource.data.at == request.time;
+      allow update: if false;
+      allow delete: if admin();
+    }
   }
 }

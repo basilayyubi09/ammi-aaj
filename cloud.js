@@ -6,7 +6,7 @@ if (!cfg.firebase?.apiKey) return;
 const UR = window.UR || { on: false, ur: x => x, ro: x => x, raw() {} }, U = t => UR.on ? UR.ur(t) : t;
 const $ = i => document.getElementById(i);
 const TS = () => firebase.firestore.FieldValue.serverTimestamp();
-let H, fs, auth, admin = false, myId = '', mine = {}, list = [], notes = null, resolve = null, sheet = '', unDev = null, unList = null, unNote = null, posts = null, unPost = null;
+let H, fs, auth, admin = false, myId = '', mine = {}, list = [], notes = null, resolve = null, sheet = '', unDev = null, unList = null, unNote = null, posts = null, unPost = null, logs = null, unLog = null;
 const asked = new Set();
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 
@@ -93,6 +93,12 @@ function enter() {
     if (old) { const n = groups(posts.filter(p => !old.has(p.id) && p.from !== myId && !p.ok))[0]; if (n) H.toast(n.title + ': ' + n.body); }
     badge(); H.draw(); if (sheet === 'lana') lanaList(); else if (sheet === 'bell') bell();
   }, () => { unPost = null; });
+  unLog ??= fs.collection('log').orderBy('at', 'desc').limit(200).onSnapshot(s => {
+    logs = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.at) - ms(a.at)); logs.forEach(x => UR.raw(x.by));
+    H.draw(); if (sheet === 'log') hist();
+  }, () => { unLog = null; });
+  /* 60 din se purani baatein admin ka phone saaf karta hai */
+  if (admin && !cleaned) { cleaned = true; fs.collection('log').where('at', '<', new Date(Date.now() - 60 * 864e5)).limit(200).get().then(s => s.docs.forEach(d => d.ref.delete())).catch(() => {}); }
   badge(); autoPush();
   /* notification bhi isi zubaan mein aaye */
   const z = UR.on ? 'ur' : ''; if ((mine.noti?.lang || '') !== z) { const n = { ...mine.noti, lang: z }; mine = { ...mine, noti: n }; saveMine({ noti: n }).catch(() => {}); }
@@ -138,9 +144,40 @@ function post(k, T, done) {
   if (v) { mine = { ...mine, name: v }; saveMine({ name: v }).catch(fail); }
   for (const [i, t] of T.entries()) { const r = fs.doc('board/' + Date.now().toString(36) + String.fromCharCode(97 + i) + Math.random().toString(36).slice(2, 9)); ids.push(r); b.set(r, { k, t, by: myName(), from: myId, at: TS(), ok: false }); }
   b.commit().then(wake).catch(fail); H.close();
-  H.toast(done, () => ids.forEach(r => r.delete().catch(fail)));
+  const w = (k === 'l' ? 'Lana hai: ' : 'Elaan: ') + T.join(', '); log(k, w);
+  H.toast(done, () => { ids.forEach(r => r.delete().catch(fail)); log(k, k === 'l' ? 'Wapas liya: ' + T.join(', ') : 'Elaan hataya: ' + T[0]); });
 }
-const tick = (id, ok) => canPost() && fs.doc('board/' + id).set({ ok, okBy: myName() }, { merge: true }).catch(fail);
+const tick = (id, ok) => { if (!canPost()) return; const p = posts.find(x => x.id === id); if (p) log('l', (ok ? 'Aa gaya: ' : 'Phir se lana hai: ') + p.t); return fs.doc('board/' + id).set({ ok, okBy: myName() }, { merge: true }).catch(fail); };
+
+/* kis ne kya kiya */
+let cleaned = false, lastLog = '', lastAt = 0, lf = { who: '', k: '' };
+function log(k, t) {
+  if (!t || !(k === 'l' || k === 'e' ? canPost() : canWrite()) || (t === lastLog && Date.now() - lastAt < 6e5)) return;
+  lastLog = t; lastAt = Date.now();
+  fs.doc('log/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9)).set({ k, t: t.slice(0, 300), by: myName(), from: myId, at: TS() }).catch(() => {});
+}
+const KIND = [['', 'Sab kaam'], ['m', 'Menu'], ['l', 'Saman'], ['e', 'Elaan'], ['d', 'Dishes']];
+const clock = t => { const d = new Date(t), h = d.getHours(); return `${h < 4 ? 'raat' : h < 12 ? 'subah' : h < 16 ? 'dopahar' : h < 19 ? 'shaam' : 'raat'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} baje`; };
+const dayOf = t => { const d = new Date(t), z = new Date(), n = Math.round((new Date(z.getFullYear(), z.getMonth(), z.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return n < 1 ? 'Aaj' : n === 1 ? 'Guzra hua kal' : H.name(d); };
+const hue = n => [...n].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 360, 7);
+const face = n => `<b class="fc" data-raw style="background:hsl(${hue(n || '?')} 55% 36%)" aria-hidden="true">${H.esc(([...(n || '?')][0] || '?').toUpperCase())}</b>`;
+const lgt = x => { const e = H.esc, m = x.k === 'e' && x.t.match(/^(Elaan(?: hataya)?: )([\s\S]*)$/); return m ? `${m[1]}<span data-raw>${e(m[2])}</span>` : e(x.t); };
+function hist() {
+  const e = H.esc, first = sheet !== 'log'; if (first) lf = { who: '', k: '' }; sheet = 'log';
+  const L = logs || [], N = [...new Set(L.map(x => x.by || 'Bina naam'))], top = $('dlg').scrollTop, typed = $('mn')?.value;
+  const R = L.filter(x => (!lf.who || (x.by || 'Bina naam') === lf.who) && (!lf.k || x.k === lf.k)); let d = '';
+  const ch = (f, v, t, raw) => `<button data-c="lf" data-f="${f}" data-v="${e(v)}" aria-pressed="${lf[f] === v}"${raw ? ' data-raw' : ''}>${e(t)}</button>`;
+  H.open('Kis ne kya kiya', (noName() ? `<div class="box" style="margin:0 0 12px"><label for="mn">Aap ka naam kya dikhe?</label><input type="text" id="mn" maxlength="40" autocomplete="name"><button class="btn" data-c="ms">Naam rakho</button></div>` : '')
+    + (N.length > 1 ? `<div class="chips wrap" role="group" aria-label="Kis ka kaam">${ch('who', '', 'Sab log')}${N.map(n => ch('who', n, n, 1)).join('')}</div>` : '')
+    + `<div class="chips wrap" role="group" aria-label="Kaunsa kaam" style="margin-top:8px">${KIND.map(([v, t]) => ch('k', v, t)).join('')}</div>`
+    + (R.map(x => { const t = ms(x.at), h = dayOf(t), n = x.by || 'Bina naam', o = (h !== d ? `<div class="lb">${e(h)}</div>` : '') + `<div class="lg">${face(n)}<p><strong data-raw>${e(n)}</strong><small>${clock(t)}</small><span>${lgt(x)}</span></p></div>`; d = h; return o; }).join('')
+      || `<p class="empty">${L.length ? 'Is mein abhi kuch nahi.' : 'Abhi kuch nahi. Ab se jo bhi menu, saman, elaan ya dish badlega, uska naam aur waqt yahan aayega.'}</p>`));
+  if (!first) { $('dlg').scrollTop = top; if (typed) $('mn').value = typed; }
+}
+function setName(v) {
+  mine = { ...mine, name: v }; UR.raw(v);
+  return saveMine({ name: v }).catch(fail);
+}
 
 const wait = () => list.filter(d => !d.ok && !d.blocked && d.name);
 const seen = () => +store.get('ammi-seen') || 0;
@@ -198,7 +235,7 @@ function knock() {
   } else if (sheet === 'knock') H.close();
 }
 const row = d => `<div class="box" style="margin:0 0 10px"><h3>${H.esc(d.name || 'Naam nahi likha')}</h3><p style="color:var(--soft);font-size:15px">${H.esc(d.ua || '')}${d.blocked ? ', band kiya hua' : d.ok ? (d.w === false ? ', sirf dekh sakta hai' : '') : ''}</p>
-  <div class="row" style="margin:10px 0 0">${d.ok ? `<button class="btn two" data-c="dw" data-v="${d.w === false ? 1 : ''}" data-id="${H.esc(d.id)}">${d.w === false ? 'Badalne bhi do' : 'Sirf dekhne do'}</button><button class="btn two" data-c="db" data-id="${H.esc(d.id)}">Band karo</button>`
+  <div class="row" style="margin:10px 0 0">${d.ok ? `<button class="btn two" data-c="dw" data-v="${d.w === false ? 1 : ''}" data-id="${H.esc(d.id)}">${d.w === false ? 'Badalne bhi do' : 'Sirf dekhne do'}</button><button class="btn two" data-c="db" data-id="${H.esc(d.id)}">Band karo</button><button class="btn two" data-c="nb" data-id="${H.esc(d.id)}" style="flex-basis:100%">Naam badlo</button>`
     : `<button class="btn" data-c="do" data-id="${H.esc(d.id)}">Accept karo</button>${d.blocked ? '' : `<button class="btn two" data-c="db" data-id="${H.esc(d.id)}">Mana karo</button>`}`}</div></div>`;
 const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'abhi' : m < 60 ? m + ' minute pehle' : m < 1440 ? Math.round(m / 60) + ' ghante pehle' : Math.round(m / 1440) + ' din pehle'; };
 
@@ -211,12 +248,13 @@ function bell() {
   const state = !pushOk() ? (isIos && !standalone() ? 'iPhone par app ko Home Screen par lagaoge to notification aayegi.' : 'Is phone ya browser mein notification nahi chalti.')
     : Notification.permission === 'denied' ? 'Phone ne notification rok rakhi hai. Phone ki settings mein is app ki notification chalu karo.' : '';
   const PG = groups((posts || []).filter(p => !p.ok && Date.now() - ms(p.at) < 1728e5)).slice(0, 8);
-  H.open('Notification', (W.length ? `<div class="lb" style="margin-top:4px">Access maang rahe hain</div>${W.map(row).join('')}` : '')
+  H.open('Notification', `<button class="btn two" data-c="lg" style="width:100%;margin-bottom:12px">Kis ne kya kiya</button>` + (W.length ? `<div class="lb" style="margin-top:4px">Access maang rahe hain</div>${W.map(row).join('')}` : '')
     + (PG.length ? `<div class="lb">Ghar ki khabar</div>${PG.map(g => item(g.title, g.body, (g.by ? g.by + ', ' : '') + ago(g.at), g.from !== myId && g.at > old, g.k === 'e')).join('')}` : '')
     + (up.length ? `<div class="lb">Khaas din</div>${up.map(x => { const m = (notes || []).find(q => q.day === x.k); return item(x.when + ': ' + x.title, x.body, m?.by ? m.by + ' ne lagaya, ' + ago(ms(m.at)) : '', m && m.from !== myId && ms(m.at) > old); }).join('')}` : '')
     + N.map(x => item(x.title, x.body, (x.by ? x.by + ', ' : '') + ago(ms(x.at)), x.from !== myId && ms(x.at) > old)).join('')
     + (!W.length && !up.length && !N.length && !PG.length ? '<p class="empty">Abhi koi notification nahi. Dawat, elaan ya lane ki cheez likhoge to yahan aur sab ke phone par aayegi.</p>' : '')
     + `<div class="lb">Phone par kya kya aaye</div>${state ? `<p style="color:var(--soft)">${state}</p>` : `<div class="chips wrap">${chip('m', 'Subah aaj ka menu')}${chip('t', 'Raat ko kal ki tayyari')}${chip('d', 'Dawat aur khaas din')}${chip('b', 'Lana hai aur elaan')}</div>`}`
+    + `<p style="color:var(--soft);font-size:15px;margin-top:10px">Subah aur raat wali notification app khud bhejta hai. Baqi sab mein bhejne wale ka naam hota hai.</p><div class="lb">Aap ka naam</div><div class="nmr"><strong data-raw>${e(noName() ? '–' : mine.name)}</strong><button data-c="nb" style="color:var(--link)">Naam badlo</button></div>`
     + (admin ? `${rest.length ? `<details${det ? ' open' : ''} style="margin-top:18px"><summary style="font-weight:700;min-height:44px;cursor:pointer">Ghar walon ke phone (${rest.length})</summary>${rest.map(row).join('')}</details>` : ''}
       <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(U('Ammi aaj kaa pakaye ke: ghar ka menu. Link kholo, main access de dunga.\n') + location.href.split('#')[0])}">Ghar walon ko link bhejo</a></div><button data-c="out" style="width:100%;color:var(--soft)">Admin logout</button>` : ''));
   if (!first) $('dlg').scrollTop = top;
@@ -244,26 +282,32 @@ const C = {
   pg() { const t = UR.ro($('pe').value.trim().slice(0, 200)); if (!t) return H.toast('Pehle elaan likho'); post('e', [t], 'Elaan ho gaya, sab ko khabar jayegi'); },
   pd(b) { const id = b.dataset.id, p = posts.find(x => x.id === id); if (!p) return; tick(id, true); H.toast(p.t + ' aa gaya', () => tick(id, false)); },
   pr: b => tick(b.dataset.id, false),
-  py(b) { fs.doc('board/' + b.dataset.id).delete().catch(fail); H.toast('List se hata diya'); },
-  px(b) { fs.doc('board/' + b.dataset.id).delete().catch(fail); H.toast('Elaan hata diya'); },
+  py(b) { const p = posts.find(x => x.id === b.dataset.id); if (p) log('l', 'List se hataya: ' + p.t); fs.doc('board/' + b.dataset.id).delete().catch(fail); H.toast('List se hata diya'); },
+  px(b) { const p = posts.find(x => x.id === b.dataset.id); if (p) log('e', 'Elaan hataya: ' + p.t); fs.doc('board/' + b.dataset.id).delete().catch(fail); H.toast('Elaan hata diya'); },
+  lg: hist, lf(b) { lf[b.dataset.f] = b.dataset.v; hist(); },
+  ms() { const v = $('mn').value.trim().slice(0, 40); if (!v) { $('mn').focus(); return H.toast('Pehle naam likho'); } setName(v); $('mn').value = ''; if (sheet === 'log') hist(); else bell(); H.toast('Naam rakh diya'); },
+  /* naam badlo: apna, ya admin kisi phone ka */
+  nb(b) { const id = b.dataset.id || '', d = id ? list.find(x => x.id === id) : mine; sheet = 'naam'; H.open(id ? 'Is phone ka naam' : 'Aap ka naam', `<label for="nn">Naam</label><input type="text" id="nn" maxlength="40" autocomplete="off" value="${H.esc(d?.name || '')}"><button class="btn" data-c="ns" data-id="${H.esc(id)}" style="width:100%;margin-top:14px">Save karo</button>`); $('nn').focus(); },
+  ns(b) { const v = $('nn').value.trim().slice(0, 40), id = b.dataset.id; if (!v) return H.toast('Pehle naam likho'); if (id) { UR.raw(v); list = list.map(x => x.id === id ? { ...x, name: v } : x); dev(id, { name: v }); } else setName(v); bell(); H.toast('Naam rakh diya'); },
   async out() { await auth.signOut(); location.reload(); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) C[b.dataset.c](b); });
 document.addEventListener('submit', async e => { if (e.target.id !== 'af') return; e.preventDefault(); if (pushOk() && Notification.permission === 'default') askPush(); try { await auth.signInWithEmailAndPassword($('ae').value.trim(), $('ap').value); } catch (x) { fail(x); } });
-document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'gn') document.querySelector('[data-c=go]') ? C.go() : C.nm(); if (e.target.id === 'pi') C.ps(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'gn') document.querySelector('[data-c=go]') ? C.go() : C.nm(); if (e.target.id === 'pi') C.ps(); if (e.target.id === 'mn') C.ms(); if (e.target.id === 'nn') C.ns(document.querySelector('[data-c=ns]')); });
 $('dlg').addEventListener('close', () => sheet = '');
 
 const st = document.createElement('style');
-st.textContent = '.lx{display:grid;grid-template-columns:1fr 44px;border-bottom:1px solid var(--line)}.lx .lr{border:0}.lx>button:last-child{font-size:22px;color:var(--soft)}.lr{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;width:100%;min-height:48px;padding:6px 0;text-align:left;border-bottom:1px solid var(--line)}.lr i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--soft);display:grid;place-items:center}.lr i .ic{width:18px;opacity:0}.lr small,.el small{display:block;font-size:14px;font-weight:500;color:var(--soft)}.lr.ok span{color:var(--soft);text-decoration:line-through}.lr.ok i{background:var(--anaar);box-shadow:none;color:#fff}.lr.ok .ic{opacity:1!important}.el{display:flex;gap:10px;align-items:start;padding:12px 14px;border-radius:16px;background:light-dark(#fae3e9,#4a1626);margin-bottom:10px;font-weight:700;overflow-wrap:anywhere}.el p{flex:1;white-space:pre-line}.el button{width:44px;margin:-8px -8px -8px 0;font-size:22px}section.bd .row{margin:0}section.bd .btn{width:auto;margin:0;padding-inline:10px}section.bd .lr+.row{margin-top:12px}.gate nav,.gate #bhejo,.gate #strip,.gate #bell,.gate #inst{display:none!important}#bell{position:relative}#bn{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--zaf);color:#2a0b14;font-size:13px;line-height:22px;text-align:center}';
+st.textContent = '.wh{display:block;font-weight:500}.cur .wh{font-size:15px;color:var(--soft)}.lg{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.fc{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px;line-height:1}.lg p{margin:0;overflow-wrap:anywhere}.lg strong,.lg small{display:inline-block}.lg small{color:var(--soft);font-size:14px;margin-inline-start:8px}.lg p>span{display:block;white-space:pre-line}.nmr{display:flex;justify-content:space-between;align-items:center;min-height:48px}.nmr button{min-height:48px}.tz{display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:center;width:100%;min-height:48px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);text-align:start;font-size:15px;font-weight:500}.tz .fc{width:32px;height:32px;font-size:15px}.tz small{display:block;color:var(--link);font-size:14px;font-weight:700}.lx{display:grid;grid-template-columns:1fr 44px;border-bottom:1px solid var(--line)}.lx .lr{border:0}.lx>button:last-child{font-size:22px;color:var(--soft)}.lr{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;width:100%;min-height:48px;padding:6px 0;text-align:left;border-bottom:1px solid var(--line)}.lr i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--soft);display:grid;place-items:center}.lr i .ic{width:18px;opacity:0}.lr small,.el small{display:block;font-size:14px;font-weight:500;color:var(--soft)}.lr.ok span{color:var(--soft);text-decoration:line-through}.lr.ok i{background:var(--anaar);box-shadow:none;color:#fff}.lr.ok .ic{opacity:1!important}.el{display:flex;gap:10px;align-items:start;padding:12px 14px;border-radius:16px;background:light-dark(#fae3e9,#4a1626);margin-bottom:10px;font-weight:700;overflow-wrap:anywhere}.el p{flex:1;white-space:pre-line}.el button{width:44px;margin:-8px -8px -8px 0;font-size:22px}section.bd .row{margin:0}section.bd .btn{width:auto;margin:0;padding-inline:10px}section.bd .lr+.row{margin-top:12px}.gate nav,.gate #bhejo,.gate #strip,.gate #bell,.gate #inst{display:none!important}#bell{position:relative}#bn{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--zaf);color:#2a0b14;font-size:13px;line-height:22px;text-align:center}';
 document.head.append(st);
 
 window.CLOUD = {
+  log, ago, me: () => myName(),
   board() {
     if (!posts) return '';
     const L = open_(), E = elaans(), W = canPost(), e = H.esc; if (!W && !L.length && !E.length) return '';
     return `<section class="box bd" style="margin-bottom:12px">${E.map(p => `<div class="el"><p><span data-raw>${e(p.t)}</span><small>${e((p.by ? p.by + ', ' : '') + ago(ms(p.at)))}</small></p>${admin || p.from === myId ? `<button data-c="px" data-id="${e(p.id)}" aria-label="Elaan hatao">×</button>` : ''}</div>`).join('')}
       ${L.length ? `<h3>Ye lana hai</h3>${L.slice(0, 3).map(lrow).join('')}${L.length > 3 ? `<button data-c="pl" style="width:100%;color:var(--link)">Sab dekho (${L.length})</button>` : ''}` : ''}
-      ${W ? `<div class="row"><button class="btn two" data-c="pl">Kuch lana hai</button><button class="btn two" data-c="pe">Elaan karo</button></div>` : ''}</section>`;
+      ${W ? `<div class="row"><button class="btn two" data-c="pl">Kuch lana hai</button><button class="btn two" data-c="pe">Elaan karo</button></div>` : ''}${logs?.length ? `<button class="tz" data-c="lg">${face(logs[0].by)}<span><strong data-raw>${e(logs[0].by || 'Bina naam')}</strong>, ${ago(ms(logs[0].at))}: ${lgt(logs[0])}<small>Kis ne kya kiya, sab dekho</small></span></button>` : ''}</section>`;
   },
   start(h) {
     H = h; firebase.initializeApp(cfg.firebase); auth = firebase.auth(); fs = firebase.firestore();
@@ -272,7 +316,7 @@ window.CLOUD = {
   },
   /* dawat ya khaas din save hua: sab ko khabar */
   event(day, o, title, body) {
-    if (canWrite()) fs.doc('notices/' + day + '-' + (o === 'txt' ? 'txt' : 'occ')).set({ day, o, title: title.slice(0, 80), body: body.slice(0, 300), by: admin ? 'Admin' : (mine.name || ''), from: myId, at: TS() }).then(wake).catch(() => {});
+    if (canWrite()) fs.doc('notices/' + day + '-' + (o === 'txt' ? 'txt' : 'occ')).set({ day, o, title: title.slice(0, 80), body: (body.slice(0, 240) + (myName() ? '\n' + myName() + ' ne lagaya' : '')).trim(), by: myName(), from: myId, at: TS() }).then(wake).catch(() => {});
   }
 };
 })();
