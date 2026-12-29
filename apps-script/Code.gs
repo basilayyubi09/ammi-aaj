@@ -41,9 +41,11 @@ const save = (path, o) => call(DOCS + path + '?' + Object.keys(o).map(k => 'upda
 const drop = path => call(DOCS + path, 'delete', null, true);
 
 let LOG;
-function push(list, msg) {
+/* jis phone par Urdu chuni hai usay Urdu mein */
+const inLang = (d, m, own) => (d.noti || {}).lang === 'ur' ? Object.assign({}, m, { title: UR.ur(m.title), body: UR.ur(m.body, own) }) : m;
+function push(list, msg, own) {
   const L = list.filter(d => d.tok); if (!L.length) { LOG.push(msg.title + ': kisi phone par chalu nahi'); return false; }
-  const R = UrlFetchApp.fetchAll(L.map(d => Object.assign(opt('post', { message: { token: d.tok, data: Object.assign({ url: APP }, msg), webpush: { headers: { Urgency: 'high', TTL: '10800' } } } }), { url: 'https://fcm.googleapis.com/v1/projects/' + PROJ + '/messages:send' })));
+  const R = UrlFetchApp.fetchAll(L.map(d => Object.assign(opt('post', { message: { token: d.tok, data: Object.assign({ url: APP }, inLang(d, msg, own)), webpush: { headers: { Urgency: 'high', TTL: '10800' } } } }), { url: 'https://fcm.googleapis.com/v1/projects/' + PROJ + '/messages:send' })));
   let ok = 0; R.forEach((r, i) => { const c = r.getResponseCode(); if (c < 300) ok++; else if (c === 404) save('devices/' + L[i].id, { tok: null }); else LOG.push(c + ' ' + r.getContentText().slice(0, 300)); });
   LOG.push(msg.title + ': ' + ok + ' gayi, ' + (L.length - ok) + ' nahi gayi'); return true;
 }
@@ -53,7 +55,8 @@ function run() {
   LOG = [];
   try {
     const { key, hour } = ist(), kind = hour >= 6.5 && hour < 11 ? 'm' : hour >= 19 && hour < 23 ? 't' : '', now = Date.now();
-    const devs = all('devices'), sent = fields((call(DOCS + 'sys/sent', 'get', null, true) || {}).fields);
+    const devs = all('devices'); devs.forEach(d => UR.raw(d.name));
+    const sent = fields((call(DOCS + 'sys/sent', 'get', null, true) || {}).fields);
     let G0; const menu = () => G0 = G0 || Object.fromEntries(all('ghar').map(d => [d.id, d]));
     /* subah aaj ka menu, raat ko kal ki tayyari: din mein ek baar */
     if (kind && sent[kind] !== key) {
@@ -71,7 +74,7 @@ function run() {
     if (JSON.stringify(keep) !== JSON.stringify(told)) save('sys/sent', { notes: keep });
     /* lana hai aur elaan */
     const B = all('board').map(p => Object.assign(p, { ms: p.at || 0 })), upto = sent.board || 0, top = Math.max(upto, ...B.map(p => p.ms));
-    for (const x of posts(B, upto)) push(devs.filter(d => d.ok && d.id !== x.from && (d.noti || {}).b !== false), x.msg);
+    for (const x of posts(B, upto)) push(devs.filter(d => d.ok && d.id !== x.from && (d.noti || {}).b !== false), x.msg, x.msg.title !== 'Kuch lana hai');
     if (top > upto) save('sys/sent', { board: top });
     for (const p of B) if (now - p.ms > (p.k === 'e' ? 3 : p.ok ? 10 : 1e4) * 864e5) drop('board/' + p.id);
     /* naya phone: sirf admin ko */

@@ -3,6 +3,7 @@
 const cfg = window.AMMI_CONFIG || {};
 if (!cfg.firebase?.apiKey) return;
 
+const UR = window.UR || { on: false, ur: x => x, ro: x => x, raw() {} }, U = t => UR.on ? UR.ur(t) : t;
 const $ = i => document.getElementById(i);
 const TS = () => firebase.firestore.FieldValue.serverTimestamp();
 let H, fs, auth, admin = false, myId = '', mine = {}, list = [], notes = null, resolve = null, sheet = '', unDev = null, unList = null, unNote = null, posts = null, unPost = null;
@@ -81,17 +82,19 @@ function enter() {
   }
   unNote ??= fs.collection('notices').orderBy('at', 'desc').limit(30).onSnapshot(s => {
     const old = notes && new Set(notes.map(n => n.id + ms(n.at)));
-    notes = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    notes = s.docs.map(d => ({ id: d.id, ...d.data() })); notes.forEach(n => UR.raw(n.by));
     if (old) { const n = notes.find(n => n.from !== myId && !old.has(n.id + ms(n.at))); if (n && sheet !== 'bell') H.toast(n.title); }
     badge(); if (sheet === 'bell') bell();
   }, () => {});
   unPost ??= fs.collection('board').orderBy('at', 'desc').limit(80).onSnapshot(s => {
     const old = posts && new Set(posts.map(p => p.id));
-    posts = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    posts = s.docs.map(d => ({ id: d.id, ...d.data() })); posts.forEach(p => { UR.raw(p.by); UR.raw(p.okBy); });
     if (old) { const n = groups(posts.filter(p => !old.has(p.id) && p.from !== myId && !p.ok))[0]; if (n) H.toast(n.title + ': ' + n.body); }
     badge(); H.draw(); if (sheet === 'lana') lanaList(); else if (sheet === 'bell') bell();
   }, () => { unPost = null; });
   badge(); autoPush();
+  /* notification bhi isi zubaan mein aaye */
+  const z = UR.on ? 'ur' : ''; if ((mine.noti?.lang || '') !== z) { const n = { ...mine.noti, lang: z }; mine = { ...mine, noti: n }; saveMine({ noti: n }).catch(() => {}); }
   if (resolve) { resolve(db); resolve = null; }
 }
 
@@ -114,7 +117,7 @@ const COMMON = ['Doodh', 'Dahi', 'Anda', 'Pav', 'Pyaz', 'Tamatar', 'Aloo', 'Hara
 let pick = [];
 function lanaList() {
   const L = open_(), D = (posts || []).filter(p => p.k === 'l' && p.ok).slice(0, 12), W = canWrite();
-  $('bl').innerHTML = (L.length ? `<div class="lb">Ye lana hai (${L.length})</div>${W ? '<p style="color:var(--soft)">Jo aa jaye us par dabao.</p>' : ''}${L.map(lrowX).join('')}<div class="row"><a class="btn two" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('*Ye lana hai*\n' + L.map(p => '- ' + p.t).join('\n'))}">List WhatsApp pe bhejo</a></div>` : '')
+  $('bl').innerHTML = (L.length ? `<div class="lb">Ye lana hai (${L.length})</div>${W ? '<p style="color:var(--soft)">Jo aa jaye us par dabao.</p>' : ''}${L.map(lrowX).join('')}<div class="row"><a class="btn two" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(U('*Ye lana hai*\n' + L.map(p => '- ' + p.t).join('\n')))}">List WhatsApp pe bhejo</a></div>` : '')
     + (D.length ? `<div class="lb">Aa gaya</div>${D.map(lrowX).join('')}` : '');
 }
 function lana() {
@@ -152,7 +155,7 @@ function onUser(u) {
       admin = true;
       const an = store.get('ammi-anon');
       if (an) { const d = s.docs.find(d => d.id === an); store.set('ammi-anon', null); if (d && !d.data().ok) fs.doc('devices/' + an).delete().catch(() => {}); }
-      list = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => !d.admin && d.id !== an); mine = s.docs.find(d => d.id === myId)?.data() || {};
+      list = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => !d.admin && d.id !== an); mine = s.docs.find(d => d.id === myId)?.data() || {}; list.forEach(d => UR.raw(d.name)); UR.raw(mine.name);
       if (resolve || document.body.classList.contains('gate')) enter();
       badge(); if (sheet === 'bell') bell(); else knock();
     }, e => { if (e?.code === 'permission-denied') { sessionStorage.setItem('ammi-out', 1); auth.signOut(); H.toast('Ye account admin nahi hai'); } else fail(e); });
@@ -162,7 +165,7 @@ function onUser(u) {
   let was = false;
   unDev = fs.doc('devices/' + myId).onSnapshot({ includeMetadataChanges: true }, s => {
     if (!s.exists) { if (s.metadata.fromCache && navigator.onLine) return; if (was) return location.reload(); if (!s.metadata.fromCache) gate(); return; }
-    mine = s.data();
+    mine = s.data(); UR.raw(mine.name);
     if (mine.ok) { was = true; enter(); if (sheet === 'bell') bell(); }
     else if (was) location.reload(); else if (screen !== 'adm') gateWait();
   }, fail);
@@ -201,19 +204,19 @@ function bell() {
   const e = H.esc, first = sheet !== 'bell', old = seen(); sheet = 'bell';
   const top = $('dlg').scrollTop, det = !first && !!$('dlgB').querySelector('details')?.open, n = mine.noti || {}, up = H.upcoming(), W = wait(), rest = list.filter(d => d.ok || d.blocked);
   const chip = (v, t) => `<button data-c="nt" data-v="${v}" aria-pressed="${n[v] !== false}">${t}</button>`;
-  const item = (t, b, s, hot) => `<div class="box" style="margin:0 0 10px;padding:12px 16px${hot ? ';box-shadow:inset 0 0 0 2px var(--zaf)' : ''}"><h3>${e(t)}</h3>${b ? `<p style="white-space:pre-line;font-size:15px;margin-top:4px">${e(b)}</p>` : ''}<p style="color:var(--soft);font-size:14px;margin-top:4px">${e(s)}</p></div>`;
+  const item = (t, b, s, hot, own) => `<div class="box" style="margin:0 0 10px;padding:12px 16px${hot ? ';box-shadow:inset 0 0 0 2px var(--zaf)' : ''}"><h3>${e(t)}</h3>${b ? `<p${own ? ' data-raw' : ''} style="white-space:pre-line;font-size:15px;margin-top:4px">${e(b)}</p>` : ''}<p style="color:var(--soft);font-size:14px;margin-top:4px">${e(s)}</p></div>`;
   const upD = new Set(up.map(x => x.k)), N = (notes || []).filter(x => !upD.has(x.day) && x.day >= H.today());
   const state = !pushOk() ? (isIos && !standalone() ? 'iPhone par app ko Home Screen par lagaoge to notification aayegi.' : 'Is phone ya browser mein notification nahi chalti.')
     : Notification.permission === 'denied' ? 'Phone ne notification rok rakhi hai. Phone ki settings mein is app ki notification chalu karo.' : '';
   const PG = groups((posts || []).filter(p => !p.ok && Date.now() - ms(p.at) < 1728e5)).slice(0, 8);
   H.open('Notification', (W.length ? `<div class="lb" style="margin-top:4px">Access maang rahe hain</div>${W.map(row).join('')}` : '')
-    + (PG.length ? `<div class="lb">Ghar ki khabar</div>${PG.map(g => item(g.title, g.body, (g.by ? g.by + ', ' : '') + ago(g.at), g.from !== myId && g.at > old)).join('')}` : '')
+    + (PG.length ? `<div class="lb">Ghar ki khabar</div>${PG.map(g => item(g.title, g.body, (g.by ? g.by + ', ' : '') + ago(g.at), g.from !== myId && g.at > old, g.k === 'e')).join('')}` : '')
     + (up.length ? `<div class="lb">Khaas din</div>${up.map(x => { const m = (notes || []).find(q => q.day === x.k); return item(x.when + ': ' + x.title, x.body, m?.by ? m.by + ' ne lagaya, ' + ago(ms(m.at)) : '', m && m.from !== myId && ms(m.at) > old); }).join('')}` : '')
     + N.map(x => item(x.title, x.body, (x.by ? x.by + ', ' : '') + ago(ms(x.at)), x.from !== myId && ms(x.at) > old)).join('')
     + (!W.length && !up.length && !N.length && !PG.length ? '<p class="empty">Abhi koi notification nahi. Dawat, elaan ya lane ki cheez likhoge to yahan aur sab ke phone par aayegi.</p>' : '')
     + `<div class="lb">Phone par kya kya aaye</div>${state ? `<p style="color:var(--soft)">${state}</p>` : `<div class="chips wrap">${chip('m', 'Subah aaj ka menu')}${chip('t', 'Raat ko kal ki tayyari')}${chip('d', 'Dawat aur khaas din')}${chip('b', 'Lana hai aur elaan')}</div>`}`
     + (admin ? `${rest.length ? `<details${det ? ' open' : ''} style="margin-top:18px"><summary style="font-weight:700;min-height:44px;cursor:pointer">Ghar walon ke phone (${rest.length})</summary>${rest.map(row).join('')}</details>` : ''}
-      <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Ammi aaj kaa pakaye ke: ghar ka menu. Link kholo, main access de dunga.\n' + location.href.split('#')[0])}">Ghar walon ko link bhejo</a></div><button data-c="out" style="width:100%;color:var(--soft)">Admin logout</button>` : ''));
+      <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(U('Ammi aaj kaa pakaye ke: ghar ka menu. Link kholo, main access de dunga.\n') + location.href.split('#')[0])}">Ghar walon ko link bhejo</a></div><button data-c="out" style="width:100%;color:var(--soft)">Admin logout</button>` : ''));
   if (!first) $('dlg').scrollTop = top;
   store.set('ammi-seen', Date.now()); badge();
 }
@@ -227,15 +230,15 @@ const C = {
   do(b) { dev(b.dataset.id, { ok: true, blocked: false }); H.toast('Access de diya'); }, db: b => dev(b.dataset.id, { ok: false, blocked: true }), dw: b => dev(b.dataset.id, { w: !!b.dataset.v }),
   pl: lana, pe: elaan,
   pt(b) { const v = b.dataset.v; pick = pick.includes(v) ? pick.filter(x => x !== v) : [...pick, v]; b.setAttribute('aria-pressed', pick.includes(v)); },
-  pf(b) { $('pe').value = b.dataset.v; },
+  pf(b) { $('pe').value = U(b.dataset.v); },
   ps() {
-    const have = new Set(open_().map(p => p.t.toLowerCase())), all = [...pick, ...$('pi').value.split(/[,\n،]+/)].map(x => x.trim().replace(/\s+/g, ' ').slice(0, 60)).filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1));
+    const have = new Set(open_().map(p => p.t.toLowerCase())), all = [...pick, ...$('pi').value.split(/[,\n،]+/)].map(x => UR.ro(x.trim().replace(/\s+/g, ' ').slice(0, 60))).filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1));
     if (!all.length) return H.toast('Pehle likho ya chuno ke kya lana hai');
     const T = [...new Map(all.map(x => [x.toLowerCase(), x])).values()].filter(x => !have.has(x.toLowerCase())).slice(0, 20);
     if (!T.length) return H.toast('Ye pehle se list mein hai');
     post('l', T, 'List mein aa gaya, sab ko khabar jayegi');
   },
-  pg() { const t = $('pe').value.trim().slice(0, 200); if (!t) return H.toast('Pehle elaan likho'); post('e', [t], 'Elaan ho gaya, sab ko khabar jayegi'); },
+  pg() { const t = UR.ro($('pe').value.trim().slice(0, 200)); if (!t) return H.toast('Pehle elaan likho'); post('e', [t], 'Elaan ho gaya, sab ko khabar jayegi'); },
   pd(b) { const id = b.dataset.id, p = posts.find(x => x.id === id); if (!p || !canWrite()) return tick(id, true); tick(id, true); H.toast(p.t + ' aa gaya', () => tick(id, false)); },
   pr: b => tick(b.dataset.id, false),
   py(b) { fs.doc('board/' + b.dataset.id).delete().catch(fail); H.toast('List se hata diya'); },
@@ -255,7 +258,7 @@ window.CLOUD = {
   board() {
     if (!posts) return '';
     const L = open_(), E = elaans(), W = canWrite(), e = H.esc; if (!W && !L.length && !E.length) return '';
-    return `<section class="box bd" style="margin-bottom:12px">${E.map(p => `<div class="el"><p>${e(p.t)}<small>${e((p.by ? p.by + ', ' : '') + ago(ms(p.at)))}</small></p>${admin || p.from === myId ? `<button data-c="px" data-id="${e(p.id)}" aria-label="Elaan hatao">×</button>` : ''}</div>`).join('')}
+    return `<section class="box bd" style="margin-bottom:12px">${E.map(p => `<div class="el"><p><span data-raw>${e(p.t)}</span><small>${e((p.by ? p.by + ', ' : '') + ago(ms(p.at)))}</small></p>${admin || p.from === myId ? `<button data-c="px" data-id="${e(p.id)}" aria-label="Elaan hatao">×</button>` : ''}</div>`).join('')}
       ${L.length ? `<h3>Ye lana hai</h3>${L.slice(0, 3).map(lrow).join('')}${L.length > 3 ? `<button data-c="pl" style="width:100%;color:var(--link)">Sab dekho (${L.length})</button>` : ''}` : ''}
       ${W ? `<div class="row"><button class="btn two" data-c="pl">Kuch lana hai</button><button class="btn two" data-c="pe">Elaan karo</button></div>` : ''}</section>`;
   },

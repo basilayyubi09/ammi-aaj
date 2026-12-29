@@ -12,7 +12,20 @@
 <meta name="apple-mobile-web-app-title" content="Ammi Aaj">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
-<style>@font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}.top{padding-top:env(safe-area-inset-top,0px)}</style>
+<style>@font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}.top{padding-top:env(safe-area-inset-top,0px)}
+@font-face{font-family:Nastaliq;src:url(nastaliq.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+#zub{font-family:Nastaliq,Figtree,sans-serif;line-height:1.6}
+</style><style>
+[dir=rtl] body *{font-family:Nastaliq,Figtree,sans-serif!important;line-height:1.85!important}
+[dir=rtl] #toast{padding:6px 16px 6px 8px}[dir=rtl] .sb pre{line-height:2!important}
+[dir=rtl] :is(.mb,.mr,.dl,.lr){text-align:right}
+[dir=rtl] .wk .ic,[dir=rtl] #bhejo .ic{transform:scaleX(-1)}
+[dir=rtl] .days b{line-height:1!important}[dir=rtl] .days button{font-size:12px;gap:0;min-height:74px}
+[dir=rtl] #bn{line-height:22px!important;right:auto;left:-5px}
+[dir=rtl] .meal strong{margin-top:0;font-size:20px}[dir=rtl] nav button{font-size:12px;gap:0}[dir=rtl] .top h1{font-size:19px}
+[dir=rtl] .sb pre{direction:rtl}[dir=rtl] ul{padding-left:0!important;padding-right:20px!important}
+</style>
+<script src="ur.js"></script>
 <script>window.APP=true;if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f7f2f3,#160a0d);--card:light-dark(#fff,#27151b);--ink:light-dark(#2a0b14,#fdeef1);--soft:light-dark(#74525c,#cda9b3);--line:light-dark(#eadde0,#45272f);--anaar:light-dark(#b1123c,#8a1033);--link:light-dark(#b1123c,#ff9db4);--zaf:#ffb52e}
@@ -35,7 +48,7 @@ input[type=text],textarea{display:block;width:100%;font:500 16px/1.4 Figtree,sys
 <body>
 <style>
 .top{position:sticky;top:0;z-index:6;background:var(--anaar);color:#fff}
-.top .w{display:flex;align-items:center;gap:8px;min-height:60px}.top h1{flex:1;font-size:20px}#lis[aria-pressed=true]{background:var(--zaf);color:#2a0b14}
+.top .w{display:flex;align-items:center;gap:8px;min-height:60px}.top h1{flex:1;font-size:20px}@media(max-width:420px){.top .w{gap:6px;padding-inline:12px}.top h1{font-size:18px}.top .w>button{padding:8px 10px}}#lis[aria-pressed=true]{background:var(--zaf);color:#2a0b14}
 #lbar{background:var(--zaf);color:#2a0b14;font-weight:600;font-size:15px;padding:8px 0;position:sticky;top:calc(60px + env(safe-area-inset-top,0px));z-index:5}#lbar .w{display:flex;align-items:center;gap:12px}#lbar span{flex:1}#lbar button{padding:6px 14px;border-radius:12px;background:#2a0b14;color:#fff;font-size:15px}
 .spk{outline:3px solid var(--zaf)!important;outline-offset:2px;border-radius:14px}
 .top button{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;background:#ffffff24;color:#fff;font-size:15px}
@@ -48,7 +61,7 @@ input[type=text],textarea{display:block;width:100%;font:500 16px/1.4 Figtree,sys
 #note{background:var(--zaf);color:#2a0b14;padding:10px 0;font-weight:600;font-size:15px}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" id="sym"></svg>
-<header class="top"><div class="w"><h1 id="ttl">Ammi aaj kaa pakaye ke</h1><claude-share hidden><button>Ghar wale jodo</button></claude-share><button data-a="lis" id="lis" aria-pressed="false" aria-label="Sunne ka mode"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button><button data-a="share" id="bhejo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>Bhejo</button></div></header>
+<header class="top"><div class="w"><h1 id="ttl">Ammi aaj kaa pakaye ke</h1><claude-share hidden><button>Ghar wale jodo</button></claude-share><button data-a="zub" id="zub" data-raw hidden aria-label="Zubaan badlo"></button><button data-a="lis" id="lis" aria-pressed="false" aria-label="Sunne ka mode"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button><button data-a="share" id="bhejo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>Bhejo</button></div></header>
 <div id="lbar" hidden><div class="w"><span>Ek baar dabao to sunai dega, dobara dabao to khulega.</span><button data-a="lis">Band karo</button></div></div>
 <div id="strip"></div>
 <div class="w" id="inst" hidden style="padding-top:16px"></div>
@@ -126,6 +139,7 @@ dialog::backdrop{background:#160a0db8}
 <script>
 {
 const APP=!!window.APP,$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const UR=window.UR||{on:false,ur:x=>x,ro:x=>x,back:x=>x},U=t=>UR.on?UR.ur(t):t,hit=(n,q)=>n.toLowerCase().includes(q)||UR.on&&UR.ur(n).includes(q);
 const DAY=['Itwar','Peer','Mangal','Budh','Jumerat','Jumma','Sanichar'],DS=['Itwar','Peer','Mangal','Budh','Jume','Jumma','Sani'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MEAL={nashta:'Nashta',dopahar:'Dopahar',raat:'Raat',meetha:'Meetha',saath:'Saath mein'};
 const TYPE={gosht:['Gosht','#8e2a14'],chicken:['Chicken','#e06a1b'],sabzi:['Sabzi','#3f8f3a'],daal:['Daal','#eda911'],chawal:['Chawal','#d9b45f'],machhli:['Machhli','#2a7f95'],anda:['Anda','#f7d64a'],roti:['Roti, nashta','#b9803f'],meetha:['Meetha','#d4568f'],snack:['Samosa, chaat','#c7772b'],saath:['Saath ki cheez','#8a6d75']};
@@ -298,9 +312,9 @@ const CATS=()=>({...CAT,...Object.fromEntries(Object.entries(OCC()).map(([i,n])=
 const has=(h,d)=>d.meals.every(m=>h.meals.includes(m))&&Object.keys(d.occ).every(o=>d.occ[o].every(m=>at(h,o,m)));
 const when=d=>[d.meals.map(m=>MEAL[m]).join(', '),d.days.map(x=>DAY[x]).join(', '),d.occ.jumma?.length?'Jumma '+d.occ.jumma.map(m=>MEAL[m].toLowerCase()).join(', '):'',Object.keys(d.occ).filter(o=>o!=='jumma'&&d.occ[o].length&&OCC()[o]).map(o=>OCC()[o].split(',')[0]).join(', ')].filter(Boolean).join(' · ');
 const byName=()=>Object.fromEntries(all().map(d=>[d.name.toLowerCase(),d]));
-function dGrid(){const q=S.q.trim().toLowerCase(),L=all().filter(d=>(!q||d.name.toLowerCase().includes(q))&&(!S.f||(S.f==='jumma'?d.occ.jumma?.length:S.f==='khaas'?Object.keys(d.occ).some(o=>o!=='jumma'&&d.occ[o].length):d.meals.includes(S.f)||(S.f==='meetha'&&d.type==='meetha')))).sort((a,b)=>a.name.localeCompare(b.name));
+function dGrid(){const q=S.q.trim().toLowerCase(),L=all().filter(d=>(!q||hit(d.name,q))&&(!S.f||(S.f==='jumma'?d.occ.jumma?.length:S.f==='khaas'?Object.keys(d.occ).some(o=>o!=='jumma'&&d.occ[o].length):d.meals.includes(S.f)||(S.f==='meetha'&&d.type==='meetha')))).sort((a,b)=>a.name.localeCompare(b.name));
   $('dg').innerHTML=L.length?`<p style="color:var(--soft)">${L.length} dishes. Badalne ya hatane ke liye dish dabao.</p><div class="tiles">${L.map(d=>`<button class="tl" data-a="edit" data-id="${esc(d.id)}">${pic(d.name,d.type)}<span>${esc(d.name)}</span><small>${esc(when(d))}${d.with.length?'<br>+ '+esc(d.with.map(xn).filter(Boolean).join(', ')):''}</small></button>`).join('')}</div>`:'<p class="empty">Yahan koi dish nahi hai. Neeche + dabao aur add karo.</p>'}
-function aGrid(){const q=S.aq.trim().toLowerCase(),B=byName(),c=S.cat,L=libOf(c).filter(d=>{const h=B[d.name.toLowerCase()];return(!h||!has(h,libDish(d,c)))&&(!q||d.name.toLowerCase().includes(q))});
+function aGrid(){const q=S.aq.trim().toLowerCase(),B=byName(),c=S.cat,L=libOf(c).filter(d=>{const h=B[d.name.toLowerCase()];return(!h||!has(h,libDish(d,c)))&&(!q||hit(d.name,q))});
   $('ag').innerHTML=L.length?`<div class="tiles">${L.map(d=>`<button class="tl" data-a="pick" data-n="${esc(d.name)}" aria-pressed="${S.sel.includes(c+'|'+d.name)}">${pic(d.name,c==='saath'?c:guess(d.name))}<span>${esc(d.name)}</span></button>`).join('')}</div>`:`<p class="empty">${q?'List mein nahi mili. Upar likh kar add kar lo.':'Is list ki sab dishes aa chuki hain.'}</p>`;selBar()}
 const selBar=()=>{$('ab').hidden=!S.sel.length;$('ab').firstChild.textContent=S.sel.length+(S.sel.length>1?' dishes':' dish')+' add karo'};
 const NAV=[['aaj','Aaj','<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M9 15h6"/>'],['hafta','Hafta','<rect x="4" y="4" width="16" height="4.5" rx="1.5"/><rect x="4" y="10" width="16" height="4.5" rx="1.5"/><rect x="4" y="16" width="16" height="4.5" rx="1.5"/>'],['add','Dish add karo','<path d="M12 5v14M5 12h14"/>'],['mahina','Mahina','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9.5h16M4 14.8h16M9.3 9.5V20M14.7 9.5V20"/>'],['dishes','Dishes','<path d="M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM2 11h20M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/>']];
@@ -321,9 +335,9 @@ const open=(t,h)=>{$('dlgT').textContent=t;$('dlgB').innerHTML=h;if(!$('dlg').op
 
 /* dish badalna */
 function last(id,k){let b=null;for(const p in M)if(p.startsWith('plan-'))for(const x in M[p].days||{})if(x<k&&(!b||x>b)&&Object.values(M[p].days[x]).some(s=>s?.id===id))b=x;return b?num(k)-num(b)+' din pehle':''}
-function pickList(){const v=($('find')?.value||'').trim(),l=v.toLowerCase(),{k,m}=cur;
-  const L=all().filter(d=>l?d.name.toLowerCase().includes(l):rank(d,k,m)).sort((a,b)=>rank(b,k,m)-rank(a,k,m)||a.name.localeCompare(b.name));
-  $('pl').innerHTML=(v&&!L.some(d=>d.name.toLowerCase()===l)?`<button class="dl" data-a="txt" data-t="${esc(v)}">${pic(v,guess(v))}<span>"${esc(v)}" likh do<br><small>Sirf is din ke liye</small></span></button>`:'')+L.map(d=>`<button class="dl" data-a="set" data-id="${esc(d.id)}">${pic(d.name,d.type)}<span>${esc(d.name)}${rank(d,k,m)>1?`<br><small style="color:var(--link)">${rank(d,k,m)===3?esc(OCC()[occOf(k)]):'Jumma special'}</small>`:''}</span><small>${last(d.id,k)}</small></button>`).join('')}
+function pickList(){const v0=($('find')?.value||'').trim(),l=v0.toLowerCase(),v=UR.ro(v0),{k,m}=cur;
+  const L=all().filter(d=>l?hit(d.name,l):rank(d,k,m)).sort((a,b)=>rank(b,k,m)-rank(a,k,m)||a.name.localeCompare(b.name));
+  $('pl').innerHTML=(v&&!L.some(d=>d.name.toLowerCase()===v.toLowerCase())?`<button class="dl" data-a="txt" data-t="${esc(v)}">${pic(v,guess(v))}<span>"${esc(v)}" likh do<br><small>Sirf is din ke liye</small></span></button>`:'')+L.map(d=>`<button class="dl" data-a="set" data-id="${esc(d.id)}">${pic(d.name,d.type)}<span>${esc(d.name)}${rank(d,k,m)>1?`<br><small style="color:var(--link)">${rank(d,k,m)===3?esc(OCC()[occOf(k)]):'Jumma special'}</small>`:''}</span><small>${last(d.id,k)}</small></button>`).join('')}
 function slotSheet(k,m){cur={k,m};const s=day(k)[m];
   open(`${DAY[dow(k)]} ${short(k)}, ${ML(k,m)}`,`<div class="cur">${pic(nm(s),T(s))}<span>${esc(nm(s)||'Abhi khali hai')}</span></div><div class="row"><button class="btn" data-a="other">Koi aur batao</button><button class="btn two" data-a="clear">Khali karo</button></div><button class="btn two" style="width:100%;margin-bottom:12px" data-a="xs" data-k="${k}" data-m="${m}">${ex(s).length?'Saath mein: '+esc(ex(s).map(xn).join(', ')):'Saath mein kuch jodo'}</button><div class="chips wrap">${['Dawat hai','Bahar se','Sirf bacha hua khana'].map(t=>`<button data-a="txt" data-t="${t}">${t}</button>`).join('')}</div><label for="find">Ya khud chuno</label><input type="text" id="find" placeholder="Dish ka naam likho" autocomplete="off"><div id="pl" style="margin-top:10px"></div>`);pickList()}
 /* bacha hua: kal ke khane, aur aaj ke pehle wale khane */
@@ -332,11 +346,11 @@ function lefts(k,m){const L=[],y=add(k,-1),put=(s,w)=>{if(s)for(const n of[nm(s)
   if(m==='raat'){put(day(k).dopahar,'Dopahar ka ')}
   for(const q of['raat','dopahar','meetha'])put(day(y)[q],'Kal ka ');return[...L,'Kal ka bacha hua'].map(n=>'t:'+n)}
 /* saath mein: papad, chutney ya doosri dish */
-function xList(){const v=($('fx')?.value||'').trim(),l=v.toLowerCase(),{k,m}=cur,s=day(k)[m],X=ex(s),f=d=>d.id!==s?.id&&(!l||d.name.toLowerCase().includes(l)),so=(a,b)=>a.name.localeCompare(b.name),side=d=>d.meals.includes('saath');
+function xList(){const v0=($('fx')?.value||'').trim(),l=v0.toLowerCase(),v=UR.ro(v0),{k,m}=cur,s=day(k)[m],X=ex(s),f=d=>d.id!==s?.id&&(!l||hit(d.name,l)),so=(a,b)=>a.name.localeCompare(b.name),side=d=>d.meals.includes('saath');
   const tl=L=>`<div class="tiles">${L.map(d=>`<button class="tl" data-a="xt" data-e="${esc(d.id)}" aria-pressed="${X.includes(d.id)}">${pic(d.name,d.type)}<span>${esc(d.name)}</span></button>`).join('')}</div>`;
   const Q=lefts(k,m),A0=Q.map(e=>({id:e,name:xn(e),type:guess(xn(e))})).filter(f);
   const A1=[...X.filter(e=>e.startsWith('t:')&&!Q.includes(e)).map(e=>({id:e,name:xn(e),type:guess(xn(e))})).filter(f),...all().filter(d=>side(d)&&f(d)).sort(so)],B1=all().filter(d=>!side(d)&&f(d)&&(l||X.includes(d.id)||rank(d,k,m))).sort(so);
-  $('xl').innerHTML=(v&&![...A0,...A1,...B1].some(d=>d.name.toLowerCase()===l)?`<button class="btn two" style="width:100%;margin-top:12px" data-a="xt" data-e="t:${esc(v)}">"${esc(v)}" jod do</button>`:'')+(A0.length?'<div class="lb">Bacha hua khana</div>'+tl(A0):'')+(A1.length?'<div class="lb">Saath ki cheezein</div>'+tl(A1):'')+(B1.length?'<div class="lb">Doosri dish bhi</div>'+tl(B1):'')}
+  $('xl').innerHTML=(v&&![...A0,...A1,...B1].some(d=>d.name.toLowerCase()===v.toLowerCase())?`<button class="btn two" style="width:100%;margin-top:12px" data-a="xt" data-e="t:${esc(v)}">"${esc(v)}" jod do</button>`:'')+(A0.length?'<div class="lb">Bacha hua khana</div>'+tl(A0):'')+(A1.length?'<div class="lb">Saath ki cheezein</div>'+tl(A1):'')+(B1.length?'<div class="lb">Doosri dish bhi</div>'+tl(B1):'')}
 function xBar(){const{k,m}=cur,s=day(k)[m],d=items()[s?.id],X=ex(s),Y=X.filter(e=>!isLo(e));$('xb').innerHTML=(d&&Y.length&&JSON.stringify([...Y].sort())!==JSON.stringify([...(d.with||[])].sort())?`<button class="btn two" data-a="always" style="margin-bottom:8px">Har baar aise hi rakho</button>`:'')+'<button class="btn" data-a="close">Ho gaya</button>';$('xc').textContent=X.length?X.map(xn).join(', '):'Abhi kuch nahi'}
 function xSheet(k,m){cur={k,m};const s=day(k)[m];
   open('Saath mein kya hai',`<div class="cur">${pic(nm(s),T(s))}<span>${esc(nm(s)||MEAL[m])}<br><small id="xc" style="font-size:16px;font-weight:600;color:var(--link)"></small></span></div><input type="text" id="fx" style="margin-top:14px" placeholder="Dhoondo ya naya likho" aria-label="Dhoondo ya naya likho" autocomplete="off"><div id="xl"></div><div class="stick" id="xb" style="bottom:12px"></div>`);xList();xBar()}
@@ -364,7 +378,7 @@ function devW(w){let o='',i=0,pc='';while(i<w.length){const v=VW.find(x=>w.start
 const dev=t=>t.replace(/[A-Za-z]+/g,w=>DV[w.toLowerCase()]||devW(w.toLowerCase()));
 let tts=null,spEl=null,spT=0;const syn=window.speechSynthesis;try{syn?.getVoices()}catch{}
 const unmark=()=>{spEl?.classList.remove('spk');spEl=null;clearTimeout(spT)};
-function speak(t,el){unmark();t=t.replace(/\s*\n+\s*/g,'. ').replace(/[+×]/g,' ').replace(/[–-]/g,' se ').replace(/\s+/g,' ').trim().slice(0,1500);if(!t)return;
+function speak(t,el){unmark();if(UR.on)t=UR.back(t);t=t.replace(/\s*\n+\s*/g,'. ').replace(/[+×]/g,' ').replace(/[–-]/g,' se ').replace(/\s+/g,' ').trim().slice(0,1500);if(!t)return;
   if(el){spEl=el;el.classList.add('spk');spT=setTimeout(unmark,20000)}
   const h=dev(t),bad=()=>{unmark();undoF=null;toast('Awaaz nahi chali. Phone ka volume dekho aur dobara dabao.')};
   if(tts)return tts.speak(h,{language:'hi',rate:.95}).then(unmark,e=>e?.code==='stopped'?0:e?.code==='not_granted'?(unmark(),undoF=null,toast('Is app ki awaaz band hai')):bad());
@@ -394,7 +408,7 @@ const upcoming=()=>{const t=today(),R=[];let p='';for(let k=t,i=0;i<60;i++,k=add
 const SM=['nashta','dopahar','raat','meetha'].map(m=>[m,MEAL[m]]),fget=f=>f.startsWith('occ:')?F.occ[f.slice(4)]||[]:F[f];
 const grp=(l,f,o,multi)=>`<div class="lb" id="l-${f}">${l}</div><div class="chips wrap" role="group" aria-labelledby="l-${f}">${o.map(([v,t])=>`<button data-a="fs" data-f="${f}" data-v="${v}" aria-pressed="${multi?fget(f).includes(v):F[f]===v}">${t}</button>`).join('')}</div>`;
 function form(){const t=$('dlg').scrollTop;
-  open('Dish badlo',`<div class="cur">${pic(F.name,F.type)}<span>${esc(F.name)}</span></div><label for="fn">Naam</label><input type="text" id="fn" value="${esc(F.name)}" autocomplete="off">${grp('Roz ke khane mein kab','meals',Object.entries(MEAL),1)}${F.meals.includes('saath')?'':grp('Jumma special','occ:jumma',SM,1)+`<div class="lb">Khaas mauqa</div><div class="chips wrap">${Object.entries(OCC()).map(([i,n])=>`<button data-a="fo" data-o="${esc(i)}" aria-pressed="${!!F.occ[i]?.length}">${esc(n)}</button>`).join('')}</div>`+Object.entries(OCC()).filter(([i])=>F.occ[i]?.length).map(([i,n])=>grp(esc(n)+' mein kab','occ:'+i,i==='ramzan'?[['nashta','Sehri'],['dopahar','Iftar'],['raat','Raat']]:SM,1)).join('')}${F.meals.includes('saath')?'':grp('Kis din (khali chhodo to koi bhi din)','days',[5,6,0,1,2,3,4].map(x=>[x,DAY[x]]),1)}${F.meals.includes('saath')?grp('Kis khane mein option dikhe','opt',[...['nashta','dopahar','raat'].map(x=>[x,MEAL[x]]),['iftar','Iftar']],1):grp('Iske saath hamesha kya hota hai','with',[...all().filter(d=>d.id!==F.id&&(d.meals.includes('saath')||F.with.includes(d.id)))].sort((a,b)=>a.name.localeCompare(b.name)).map(d=>[d.id,esc(d.name)]),1)+grp('Kitni baar','freq',Object.entries(FREQ))}${F.meals.includes('saath')?'':grp('Kis cheez ki hai','type',Object.entries(TYPE).filter(x=>x[0]!=='saath').map(([v,x])=>[v,x[0]]))}<label for="fp">Ek raat pehle ki tayyari</label><input type="text" id="fp" value="${esc(F.prep)}" placeholder="Jaise: chane bhigo do" autocomplete="off"><div class="row" style="margin-top:20px"><button class="btn" data-a="save">Save karo</button><button class="btn two" data-a="del">Dish hatao</button></div>`);$('dlg').scrollTop=t}
+  open('Dish badlo',`<div class="cur">${pic(F.name,F.type)}<span>${esc(F.name)}</span></div><label for="fn">Naam</label><input type="text" id="fn" value="${esc(U(F.name))}" autocomplete="off">${grp('Roz ke khane mein kab','meals',Object.entries(MEAL),1)}${F.meals.includes('saath')?'':grp('Jumma special','occ:jumma',SM,1)+`<div class="lb">Khaas mauqa</div><div class="chips wrap">${Object.entries(OCC()).map(([i,n])=>`<button data-a="fo" data-o="${esc(i)}" aria-pressed="${!!F.occ[i]?.length}">${esc(n)}</button>`).join('')}</div>`+Object.entries(OCC()).filter(([i])=>F.occ[i]?.length).map(([i,n])=>grp(esc(n)+' mein kab','occ:'+i,i==='ramzan'?[['nashta','Sehri'],['dopahar','Iftar'],['raat','Raat']]:SM,1)).join('')}${F.meals.includes('saath')?'':grp('Kis din (khali chhodo to koi bhi din)','days',[5,6,0,1,2,3,4].map(x=>[x,DAY[x]]),1)}${F.meals.includes('saath')?grp('Kis khane mein option dikhe','opt',[...['nashta','dopahar','raat'].map(x=>[x,MEAL[x]]),['iftar','Iftar']],1):grp('Iske saath hamesha kya hota hai','with',[...all().filter(d=>d.id!==F.id&&(d.meals.includes('saath')||F.with.includes(d.id)))].sort((a,b)=>a.name.localeCompare(b.name)).map(d=>[d.id,esc(d.name)]),1)+grp('Kitni baar','freq',Object.entries(FREQ))}${F.meals.includes('saath')?'':grp('Kis cheez ki hai','type',Object.entries(TYPE).filter(x=>x[0]!=='saath').map(([v,x])=>[v,x[0]]))}<label for="fp">Ek raat pehle ki tayyari</label><input type="text" id="fp" value="${esc(U(F.prep))}" placeholder="Jaise: chane bhigo do" autocomplete="off"><div class="row" style="margin-top:20px"><button class="btn" data-a="save">Save karo</button><button class="btn two" data-a="del">Dish hatao</button></div>`);$('dlg').scrollTop=t}
 const uid=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 /* wahi naam pehle se ho to sirf naya waqt ya mauqa jodo */
 function addDishes(L){const B=byName(),o={},I={},un=(a,b)=>[...new Set([...(a||[]),...(b||[])])];let c=0;
@@ -416,18 +430,18 @@ function text(p){const w=perKeys(p),one=w.length===1,L=['*Ghar ka menu, '+perT(p
     if(!one)L.push('','*'+DAY[dow(k)]+' '+short(k)+(occOf(k)?', '+OCC()[occOf(k)]:'')+'*');else L.push('');
     if(p==='mahina')L.push(s.map(m=>full(day(k)[m])).join(' | '));else for(const m of s){L.push(ML(k,m)+': '+full(day(k)[m]));if(one&&opts(k,m).length)L.push('   chaho to: '+opts(k,m).map(d=>d.name).join(', '))}}
   if(one){const j=p==='aaj'?add(w[0],1):w[0],pr=preps(j).map(x=>x.join(': '));if(pr.length)L.push('','*Ek raat pehle ki tayyari*',...pr)}
-  if(p==='mahina')L.splice(1,0,'Nashta | Dopahar | Raat');return L.join('\n')}
+  if(p==='mahina')L.splice(1,0,'Nashta | Dopahar | Raat');return U(L.join('\n'))}
 function share(p){S.per=p;const t=text(p);
   open('Menu bhejo',`<div class="chips wrap">${[...(p==='din'||S.k>add(today(),1)||S.k<today()?[['din',DAY[dow(S.k)]]]:[]),['aaj','Aaj'],['kal','Kal'],['hafta','Hafta'],['mahina','Mahina']].map(([v,l])=>`<button data-a="share" data-p="${v}" aria-pressed="${v===p}">${l}</button>`).join('')}</div><pre>${esc(t)}</pre><div class="row"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">WhatsApp kholo</a><button class="btn two" data-a="copy">Copy karo</button><button class="btn two" data-a="photo">Photo banao</button></div><div id="ph"></div>`)}
 async function photo(){
-  await document.fonts?.ready;const p=S.per,w=perKeys(p),W=1080,rh=w.length>7?66:w.length>1?112:210,c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=236+rh*w.length+20;
-  const f=(s,b=600)=>x.font=`${b} ${s}px Figtree,sans-serif`;
+  await document.fonts?.ready;const p=S.per,w=perKeys(p),W=1080,rh=w.length>7?(UR.on?92:66):w.length>1?(UR.on?136:112):210,c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=236+rh*w.length+20;
+  const lh=UR.on?1.75:1.05,f=(s,b=600)=>x.font=UR.on?`600 ${s*.82}px Nastaliq,Figtree,sans-serif`:`${b} ${s}px Figtree,sans-serif`,ft=(t,X,y)=>UR.on?x.fillText(U(t),W-X,y):x.fillText(t,X,y);
   x.fillStyle='#fff';x.fillRect(0,0,W,c.height);x.fillStyle='#b1123c';x.fillRect(0,0,W,160);x.fillStyle='#ffb52e';x.fillRect(0,160,W,12);
-  x.fillStyle='#fff';x.textBaseline='middle';f(58,700);x.fillText('Ghar ka menu',40,62);f(34);x.fillText(perT(p,w),40,120);x.fillStyle='#2a0b14';
-  const X=[40,220,500,790],cw=[165,265,275,270];f(28);['Din',...(w.every(k=>occOf(k)==='ramzan')?['Sehri','Iftar']:['Nashta','Dopahar']),'Raat'].forEach((t,i)=>x.fillText(t,X[i],206));
+  if(UR.on){x.direction='rtl';x.textAlign='right'}x.fillStyle='#fff';x.textBaseline='middle';f(58,700);if(UR.on)f(46);ft('Ghar ka menu',40,62);f(34);ft(perT(p,w),40,120);x.fillStyle='#2a0b14';
+  const X=[40,220,500,790],cw=[165,265,275,270];f(28);['Din',...(w.every(k=>occOf(k)==='ramzan')?['Sehri','Iftar']:['Nashta','Dopahar']),'Raat'].forEach((t,i)=>ft(t,X[i],206));
   w.forEach((k,i)=>{const y=236+i*rh,fri=dow(k)===5;x.fillStyle=k===today()&&w.length>1?'#ffb52e':fri?'#b1123c':i%2?'#f7f2f3':'#fff';x.fillRect(0,y,W,rh);x.fillStyle=fri&&!(k===today()&&w.length>1)?'#fff':'#2a0b14';
-    const put=(t,j)=>{let s=w.length>7?27:34,L;for(;s>15;s-=2){f(s);L=[''];for(const a of t.split(' ')){const u=(L.at(-1)+' '+a).trim();if(x.measureText(u).width<=cw[j]||!L.at(-1))L[L.length-1]=u;else L.push(a)}if(L.length*s*1.05<=rh-6&&L.every(l=>x.measureText(l).width<=cw[j]))break}
-      L.forEach((l,n)=>x.fillText(l,X[j],y+rh/2+(n-(L.length-1)/2)*s*1.05))};
+    const put=(t,j)=>{t=U(t);let s=w.length>7?27:34,L;for(;s>15;s-=2){f(s);L=[''];for(const a of t.split(' ')){const u=(L.at(-1)+' '+a).trim();if(x.measureText(u).width<=cw[j]||!L.at(-1))L[L.length-1]=u;else L.push(a)}if(L.length*s*lh*(UR.on?.82:1)<=rh-6&&L.every(l=>x.measureText(l).width<=cw[j]))break}
+      L.forEach((l,n)=>ft(l,X[j],y+rh/2+(n-(L.length-1)/2)*s*lh*(UR.on?.82:1)))};
     put(DAY[dow(k)]+' '+(+k.slice(8))+(occOf(k)?' '+OCC()[occOf(k)].split(',')[0]:''),0);const d=day(k);['nashta','dopahar','raat'].forEach((m,j)=>put((full(d[m])||'–')+(m==='dopahar'&&d.meetha?' + '+nm(d.meetha):''),j+1))});
   const u=c.toDataURL('image/png');$('ph').innerHTML='<img alt="Menu ki photo"><p style="margin-top:8px"></p>';$('ph').firstChild.src=u;$('ph').scrollIntoView({block:'start'});
   const say=t=>{if($('ph'))$('ph').lastChild.textContent=t};
@@ -454,6 +468,7 @@ document.addEventListener('click',e=>{if(!S.lis)return;const b=e.target.closest(
   if(key===lk||a==='close'||a==='tab'){lk='';if(a==='tab'||a==='close')speak(t);return}
   lk=key;speak(t,b);if(b.matches('button,a,label,input,textarea')){e.preventDefault();e.stopImmediatePropagation();b.blur?.()}},true);
 const A={
+zub:()=>UR.set(!UR.on),
 lis(){S.lis=!S.lis;lk='';try{localStorage.setItem('ajkp-lis',S.lis?'1':'')}catch{}lisUI();if(S.lis)speak('Sunne ka mode. Ek baar dabao to sunai dega, dobara dabao to khulega');else{unmark();tts?tts.stop().catch(()=>{}):syn?.cancel()}},
 say:(e,b)=>speak(e.m?sayMeal(e.k,e.m):sayDay(e.k),b.closest('.meal,.dc')||b),
 exp:()=>send(new File([JSON.stringify(base)],'ammi-menu.txt',{type:'text/plain'})),sendPh:()=>shot&&send(shot),
@@ -463,7 +478,7 @@ tab:e=>go(e.t),close,din:e=>{S.k=e.k;draw()},wk:e=>{S.k=add(S.k,+e.n);if(S.tab==
 flt:e=>{S.f=e.v;draw()},cat:e=>{S.cat=e.v;S.aq='';draw()},
 pick(e,b){const k=S.cat+'|'+e.n;S.sel=S.sel.includes(k)?S.sel.filter(x=>x!==k):[...S.sel,k];b.setAttribute('aria-pressed',S.sel.includes(k));selBar()},
 selAdd(){if(!ready())return;const L=S.sel.map(x=>{const[c,n]=x.split('|');return libDish(libOf(c).find(d=>d.name===n),c)});S.sel=[];const n=addDishes(L);draw();added(n)},
-ownAdd(){if(!ready())return;const L=S.own.split(/[,\n،]+/).map(x=>x.trim().replace(/\s+/g,' ').slice(0,60)).filter(Boolean).map(x=>mk(x[0].toUpperCase()+x.slice(1),S.cat));if(!L.length){undoF=null;$('own').focus();return toast('Pehle dish ka naam likho')}S.own='';$('own').value='';$('own').blur();const n=addDishes(L);draw();added(n)},
+ownAdd(){if(!ready())return;const L=S.own.split(/[,\n،]+/).map(x=>UR.ro(x.trim().replace(/\s+/g,' ').slice(0,60))).filter(Boolean).map(x=>mk(x[0].toUpperCase()+x.slice(1),S.cat));if(!L.length){undoF=null;$('own').focus();return toast('Pehle dish ka naam likho')}S.own='';$('own').value='';$('own').blur();const n=addDishes(L);draw();added(n)},
 fillW:()=>fill(wkOf(S.k),'Menu ban gaya'),redoW:()=>redo(wkOf(S.k),'Naya menu ban gaya'),fillM:()=>fill(month(S.mo),'Menu ban gaya'),redoM:()=>redo(month(S.mo),'Naya menu ban gaya'),
 slot:e=>slotSheet(e.k,e.m),xs:e=>xSheet(e.k,e.m),tog:e=>ready()&&tog(e.k,e.m,e.e,1),xt(e){if(!ready())return;const n=e.e.startsWith('t:')&&!ex(day(cur.k)[cur.m]).includes(e.e);tog(cur.k,cur.m,e.e);if(n)$('fx').value='';xList();xBar()},
 always(){if(!ready())return;const s=day(cur.k)[cur.m],n=items()[s.id].name;write('dishes',{items:{[s.id]:{with:ex(s).filter(e=>!isLo(e))}}});undoF=null;xBar();draw();toast('Ab '+n+' ke saath har baar aayega')},
@@ -480,7 +495,7 @@ oset(){if(!ready())return;const{k,o,n}=O;close();putOcc(range(k,add(k,n-1)),o,OC
 oclr(){if(!ready())return;const{k}=O,o=occOf(k),ks=[];for(let x=k;occOf(x)===o&&ks.length<O.n;x=add(x,1))ks.push(x);close();putOcc(ks,'','Aam din kar diya')},
 oadd(){S.cat='o:'+O.o;S.aq='';close();go('add')},
 newOcc(){open('Naya mauqa',`<label for="on">Mauqe ka naam</label><input type="text" id="on" placeholder="Jaise: Aqiqah, Shaadi, Safar" maxlength="30" autocomplete="off"><button class="btn" data-a="saveOcc" style="width:100%;margin-top:14px">Add karo</button>`);$('on').focus()},
-saveOcc(){if(!ready())return;undoF=null;const n=$('on').value.trim().slice(0,30);if(!n)return toast('Mauqe ka naam likho');if(Object.values(OCC()).some(x=>x.toLowerCase()===n.toLowerCase()))return toast('Ye mauqa pehle se hai');const i='m'+uid();write('dishes',{occ:{[i]:{name:n}}});S.cat='o:'+i;close();go('add');toast('Ab "'+n+'" ki dishes add karo')},
+saveOcc(){if(!ready())return;undoF=null;const n=UR.ro($('on').value.trim().slice(0,30));if(!n)return toast('Mauqe ka naam likho');if(Object.values(OCC()).some(x=>x.toLowerCase()===n.toLowerCase()))return toast('Ye mauqa pehle se hai');const i='m'+uid();write('dishes',{occ:{[i]:{name:n}}});S.cat='o:'+i;close();go('add');toast('Ab "'+n+'" ki dishes add karo')},
 delOcc(e){if(!ready())return;const n=OCC()[e.o];write('dishes',{occ:{[e.o]:{off:true}}});S.cat='nashta';draw();undoF=()=>write('dishes',{occ:{[e.o]:{off:false}}});toast('"'+n+'" hata diya')},
 fo(e){const o=e.o;F.occ[o]=F.occ[o]?.length?[]:F.type==='meetha'?['meetha']:o==='ramzan'?['dopahar']:['dopahar','raat'];form()},
 fs(e){if(e.f.startsWith('occ:')){const o=e.f.slice(4),L=F.occ[o]||[];F.occ[o]=L.includes(e.v)?L.filter(x=>x!==e.v):[...L,e.v];form();return}const v=e.f==='days'?+e.v:e.v;if(Array.isArray(F[e.f]))F[e.f]=F[e.f].includes(v)?F[e.f].filter(x=>x!==v):[...F[e.f],v];else F[e.f]=v;form();$('dlgB').querySelector(`[data-f="${e.f}"][data-v="${e.v}"]`)?.focus({preventScroll:true})},
@@ -491,18 +506,19 @@ del(){if(!ready())return;const id=F.id,n=F.name;write('dishes',{items:{[id]:{off
 share:e=>share(e.p||(S.tab==='aaj'?S.k===today()?'aaj':S.k===add(today(),1)?'kal':'din':S.tab)),photo,async copy(){undoF=null;try{await navigator.clipboard.writeText(text(S.per));toast('Copy ho gaya. WhatsApp mein paste karo.')}catch{toast('Copy nahi hua. Upar ka text daba kar copy karo.')}}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset,b);else if(e.target===$('dlg'))close()});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='find')pickList();else if(t.id==='fx')xList();else if(t.id==='fn')F.name=t.value;else if(t.id==='fp')F.prep=t.value;else if(t.id==='own')S.own=t.value;else if(t.id==='aq'){S.aq=t.value;aGrid()}else if(t.id==='dq'){S.q=t.value;dGrid()}keep()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='find')pickList();else if(t.id==='fx')xList();else if(t.id==='fn')F.name=UR.ro(t.value);else if(t.id==='fp')F.prep=UR.ro(t.value);else if(t.id==='own')S.own=t.value;else if(t.id==='aq'){S.aq=t.value;aGrid()}else if(t.id==='dq'){S.q=t.value;dGrid()}keep()});
 document.addEventListener('change',e=>{if(e.target.id==='impf'&&e.target.files[0]){readFile(e.target.files[0]);e.target.value=''}});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;inst()});addEventListener('appinstalled',()=>{S.noInst=1;inst()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='fn'||e.target.id==='fp')A.save();if(e.target.id==='on')A.saveOcc()}});
 /* ungli se agla ya pichla din */
 let tx=null;$('main').addEventListener('touchstart',e=>tx=S.tab==='aaj'?[e.touches[0].clientX,e.touches[0].clientY]:null,{passive:true});
-$('main').addEventListener('touchend',e=>{if(!tx)return;const x=e.changedTouches[0].clientX-tx[0],y=e.changedTouches[0].clientY-tx[1];if(Math.abs(x)>70&&Math.abs(y)<50){S.k=add(S.k,x<0?1:-1);draw()}tx=null},{passive:true});
+$('main').addEventListener('touchend',e=>{if(!tx)return;const x=e.changedTouches[0].clientX-tx[0],y=e.changedTouches[0].clientY-tx[1];if(Math.abs(x)>70&&Math.abs(y)<50){S.k=add(S.k,x<0!==UR.on?1:-1);draw()}tx=null},{passive:true});
 $('dlg').addEventListener('close',()=>{F=null;document.body.append($('toast'))});
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&t!==S.tab)go(t)});
 let seen='',sday=today();const tick=()=>{const n=today()+nowMeal();if(seen&&n!==seen){if(S.k===sday)S.k=today();sday=today();draw()}seen=n};setInterval(tick,6e4);document.addEventListener('visibilitychange',tick);
 const hot=window.claude?.hot,keep=()=>hot?.snapshot?.(()=>({S,F}));keep();
 
+if(window.UR){$('zub').hidden=false;$('zub').textContent=UR.on?'Eng':'اردو'}
 function note(t){$('note').hidden=!t;$('note').firstChild.textContent=t||''}
 async function start(d){
   if(d?.S)S={...S,...d.S};const t=location.hash.slice(1);if(TABS.includes(t))S.tab=t;S.k??=today();
