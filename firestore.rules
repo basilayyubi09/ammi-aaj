@@ -28,7 +28,7 @@ service cloud.firestore {
       allow create: if admin() || (request.auth != null && request.auth.uid == id
         && request.resource.data.keys().hasOnly(['name', 'ok', 'ua', 'at'])
         && request.resource.data.ok == false
-        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
         && request.resource.data.ua is string && request.resource.data.ua.size() <= 20);
       allow update: if admin() || (request.auth != null && request.auth.uid == id
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tok', 'noti', 'name'])
@@ -47,20 +47,17 @@ service cloud.firestore {
       allow delete: if admin();
     }
 
-    // Lana hai aur elaan: jo menu badal sakta hai wo likh sakta hai
+    // Lana hai aur elaan: jis phone ko access mila hai wo likh sakta hai
     match /board/{id} {
-      function writer() {
-        return admin() || (known() && me().get('w', true) != false);
-      }
       allow read: if admin() || known();
-      allow create: if writer()
+      allow create: if (admin() || known())
         && request.resource.data.keys().hasOnly(['k', 't', 'by', 'from', 'at', 'ok'])
         && request.resource.data.k in ['l', 'e']
         && request.resource.data.t is string && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 200
         && request.resource.data.by is string && request.resource.data.by.size() <= 40
         && (admin() || request.resource.data.from == request.auth.uid)
         && request.resource.data.ok == false && request.resource.data.at == request.time;
-      allow update: if writer()
+      allow update: if (admin() || known())
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok', 'okBy'])
         && request.resource.data.ok is bool
         && request.resource.data.okBy is string && request.resource.data.okBy.size() <= 40;

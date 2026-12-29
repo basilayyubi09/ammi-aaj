@@ -22,8 +22,9 @@ const wake = () => { if (cfg.wake) fetch(cfg.wake, { method: 'POST', mode: 'no-c
 /* darwaza: link khola, request khud chali gayi, admin ne haan ki, bas */
 let screen = '';
 const box = (n, h) => { if (screen === n) return; screen = n; document.body.classList.add('gate'); $('main').innerHTML = `<div class="box" style="margin-top:20px">${h}</div>`; };
-const gateIos = () => box('ios', `<h2>Pehle app phone mein lagao</h2><p style="margin:8px 0 0">Neeche Share ka button dabao, phir "Add to Home Screen" chuno. Uske baad Home Screen se app kholo, access ki request khud chali jayegi.</p>${link('go', 'Bina lagaye yahin chalao')}${link('adm', 'Main admin hoon')}`);
-const gateOut = () => box('out', `<h2>Ammi aaj kaa pakaye ke</h2><button class="btn" data-c="go">Access maango</button>${link('adm', 'Main admin hoon')}`);
+const gateIos = () => box('ios', `<h2>Pehle app phone mein lagao</h2><p style="margin:8px 0 0">Neeche Share ka button dabao, phir "Add to Home Screen" chuno. Uske baad Home Screen se app kholo aur apna naam likho.</p>${link('here', 'Bina lagaye yahin chalao')}${link('adm', 'Main admin hoon')}`);
+/* bina naam ke request nahi jati */
+const gateAsk = () => box('ask', `<h2>Ammi aaj kaa pakaye ke</h2><p style="margin:8px 0 14px">Apna naam likho, phir request admin ke paas jayegi.</p><label for="gn">Aap ka naam</label><input type="text" id="gn" maxlength="40" autocomplete="name"><button class="btn" data-c="go">Access maango</button>${link('adm', 'Main admin hoon')}`);
 const gateWait = () => mine.blocked ? box('no', '<h2>Ijazat nahi mili</h2><p style="margin-top:8px">Admin ne is phone ko access nahi diya hai.</p>')
   : box('wait' + (mine.name ? 1 : 0), `<h2>Request chali gayi</h2><p style="margin:8px 0 14px">Admin haan karega to menu yahin khul jayega. Dobara kabhi nahi poochega.</p>${mine.name ? `<p><strong>${H.esc(mine.name)}</strong></p>`
     : '<label for="gn">Apna naam likh do, taake admin pehchan le</label><input type="text" id="gn" maxlength="40" autocomplete="name"><button class="btn" data-c="nm">Naam bhejo</button>'}${link('adm', 'Main admin hoon')}`);
@@ -31,17 +32,17 @@ const gateAdmin = () => box('adm', `<h2>Admin login</h2><form id="af" style="mar
   <label for="ap" style="margin-top:12px">Password</label><input type="password" id="ap" autocomplete="current-password" style="${INP}"><button class="btn">Login</button></form>${link('back', 'Wapas')}`);
 const fail = e => H.toast({ 'auth/network-request-failed': 'Internet nahi hai. Dobara karo.', 'auth/invalid-credential': 'Email ya password galat hai', 'auth/wrong-password': 'Email ya password galat hai', 'auth/user-not-found': 'Email ya password galat hai', 'auth/too-many-requests': 'Bahut baar koshish hui. Thodi der baad karo.', 'permission-denied': 'Is kaam ki ijazat nahi hai' }[e?.code] || 'Nahi hua. Internet dekh kar dobara karo.');
 
-async function request() {
+async function request(name) {
+  box('load', '<p>Khul raha hai…</p>');
   try {
     const u = auth.currentUser || (await auth.signInAnonymously()).user;
     store.set('ammi-anon', u.uid);
-    await fs.doc('devices/' + u.uid).set({ name: '', ok: false, ua: kind, at: TS() }); wake();
-  } catch (e) { fail(e); gateOut(); }
+    await fs.doc('devices/' + u.uid).set({ name, ok: false, ua: kind, at: TS() }); wake();
+  } catch (e) { fail(e); gateAsk(); }
 }
 function gate() {
-  if (sessionStorage.getItem('ammi-out')) return gateOut();
   if (isIos && !standalone() && !sessionStorage.getItem('ammi-here')) return gateIos();
-  box('load', '<p>Khul raha hai…</p>'); request();
+  gateAsk();
 }
 
 /* page jis tarah database maangta hai, waise Firestore ko pesh karo */
@@ -98,7 +99,8 @@ function enter() {
   if (resolve) { resolve(db); resolve = null; }
 }
 
-/* lana hai aur elaan */
+/* lana hai aur elaan: jis phone ko access mila hai wo likh sakta hai, chahe menu badalne ki ijazat na ho */
+const canPost = () => admin || mine.ok === true;
 const myName = () => admin ? mine.name || 'Admin' : mine.name || '';
 const noName = () => !mine.name || mine.name === 'Admin';
 const open_ = () => (posts || []).filter(p => p.k === 'l' && !p.ok).reverse();
@@ -116,13 +118,13 @@ const nameBox = () => noName() ? '<label for="pn">Aap ka naam (sirf ek baar)</la
 const COMMON = ['Doodh', 'Dahi', 'Anda', 'Pav', 'Pyaz', 'Tamatar', 'Aloo', 'Hara dhaniya', 'Hara mircha', 'Nimbu', 'Adrak', 'Lasun', 'Gosht', 'Chicken', 'Kheema', 'Tel', 'Atta', 'Chawal', 'Shakkar', 'Chai patti'];
 let pick = [];
 function lanaList() {
-  const L = open_(), D = (posts || []).filter(p => p.k === 'l' && p.ok).slice(0, 12), W = canWrite();
+  const L = open_(), D = (posts || []).filter(p => p.k === 'l' && p.ok).slice(0, 12), W = canPost();
   $('bl').innerHTML = (L.length ? `<div class="lb">Ye lana hai (${L.length})</div>${W ? '<p style="color:var(--soft)">Jo aa jaye us par dabao.</p>' : ''}${L.map(lrowX).join('')}<div class="row"><a class="btn two" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(U('*Ye lana hai*\n' + L.map(p => '- ' + p.t).join('\n')))}">List WhatsApp pe bhejo</a></div>` : '')
     + (D.length ? `<div class="lb">Aa gaya</div>${D.map(lrowX).join('')}` : '');
 }
 function lana() {
   sheet = 'lana'; pick = [];
-  H.open('Kya lana hai?', (canWrite() ? `<input type="text" id="pi" maxlength="300" placeholder="Doodh 2 litre, pav, dhaniya" aria-label="Kya lana hai, likho" autocomplete="off"><div class="chips wrap">${COMMON.map(t => `<button data-c="pt" data-v="${t}" aria-pressed="false">${t}</button>`).join('')}</div>${nameBox()}<button class="btn" data-c="ps" style="width:100%;margin-top:14px">Sab ko batao</button>` : '') + '<div id="bl"></div>');
+  H.open('Kya lana hai?', (canPost() ? `<input type="text" id="pi" maxlength="300" placeholder="Doodh 2 litre, pav, dhaniya" aria-label="Kya lana hai, likho" autocomplete="off"><div class="chips wrap">${COMMON.map(t => `<button data-c="pt" data-v="${t}" aria-pressed="false">${t}</button>`).join('')}</div>${nameBox()}<button class="btn" data-c="ps" style="width:100%;margin-top:14px">Sab ko batao</button>` : '') + '<div id="bl"></div>');
   lanaList();
 }
 function elaan() {
@@ -131,16 +133,16 @@ function elaan() {
   $('pe').focus();
 }
 function post(k, T, done) {
-  if (!canWrite()) return H.toast('Is phone ko sirf dekhne ki ijazat hai');
+  if (!canPost()) return;
   const v = $('pn')?.value.trim().slice(0, 40), b = fs.batch(), ids = [];
   if (v) { mine = { ...mine, name: v }; saveMine({ name: v }).catch(fail); }
   for (const [i, t] of T.entries()) { const r = fs.doc('board/' + Date.now().toString(36) + String.fromCharCode(97 + i) + Math.random().toString(36).slice(2, 9)); ids.push(r); b.set(r, { k, t, by: myName(), from: myId, at: TS(), ok: false }); }
   b.commit().then(wake).catch(fail); H.close();
   H.toast(done, () => ids.forEach(r => r.delete().catch(fail)));
 }
-const tick = (id, ok) => canWrite() ? fs.doc('board/' + id).set({ ok, okBy: myName() }, { merge: true }).catch(fail) : H.toast('Is phone ko sirf dekhne ki ijazat hai');
+const tick = (id, ok) => canPost() && fs.doc('board/' + id).set({ ok, okBy: myName() }, { merge: true }).catch(fail);
 
-const wait = () => list.filter(d => !d.ok && !d.blocked);
+const wait = () => list.filter(d => !d.ok && !d.blocked && d.name);
 const seen = () => +store.get('ammi-seen') || 0;
 function badge() { const n = wait().length + (notes || []).filter(x => x.from !== myId && ms(x.at) > seen()).length + groups((posts || []).filter(p => !p.ok && p.from !== myId && ms(p.at) > seen())).length, b = $('bn'); if (b) { b.hidden = !n; b.textContent = n; } }
 
@@ -158,7 +160,7 @@ function onUser(u) {
       list = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => !d.admin && d.id !== an); mine = s.docs.find(d => d.id === myId)?.data() || {}; list.forEach(d => UR.raw(d.name)); UR.raw(mine.name);
       if (resolve || document.body.classList.contains('gate')) enter();
       badge(); if (sheet === 'bell') bell(); else knock();
-    }, e => { if (e?.code === 'permission-denied') { sessionStorage.setItem('ammi-out', 1); auth.signOut(); H.toast('Ye account admin nahi hai'); } else fail(e); });
+    }, e => { if (e?.code === 'permission-denied') { auth.signOut(); H.toast('Ye account admin nahi hai'); } else fail(e); });
     return;
   }
   myId = u.uid;
@@ -223,8 +225,9 @@ function bell() {
 
 const dev = (id, d) => fs.doc('devices/' + id).set(d, { merge: true }).catch(fail);
 const C = {
-  go() { sessionStorage.setItem('ammi-here', 1); sessionStorage.removeItem('ammi-out'); gate(); },
-  nm() { const v = $('gn').value.trim().slice(0, 40); if (!v) return H.toast('Naam likho'); if (pushOk() && Notification.permission === 'default') askPush(); saveMine({ name: v }).catch(fail); },
+  here() { sessionStorage.setItem('ammi-here', 1); gate(); },
+  go() { const v = $('gn').value.trim().slice(0, 40); if (!v) { $('gn').focus(); return H.toast('Pehle apna naam likho'); } if (pushOk() && Notification.permission === 'default') askPush(); request(v); },
+  nm() { const v = $('gn').value.trim().slice(0, 40); if (!v) return H.toast('Naam likho'); if (pushOk() && Notification.permission === 'default') askPush(); saveMine({ name: v }).then(wake).catch(fail); },
   adm: gateAdmin, back() { screen = ''; auth.currentUser ? gateWait() : gate(); }, bell,
   nt(b) { const n = { ...mine.noti, [b.dataset.v]: mine.noti?.[b.dataset.v] === false }; mine = { ...mine, noti: n }; saveMine({ noti: n }).catch(fail); bell(); },
   do(b) { dev(b.dataset.id, { ok: true, blocked: false }); H.toast('Access de diya'); }, db: b => dev(b.dataset.id, { ok: false, blocked: true }), dw: b => dev(b.dataset.id, { w: !!b.dataset.v }),
@@ -239,15 +242,15 @@ const C = {
     post('l', T, 'List mein aa gaya, sab ko khabar jayegi');
   },
   pg() { const t = UR.ro($('pe').value.trim().slice(0, 200)); if (!t) return H.toast('Pehle elaan likho'); post('e', [t], 'Elaan ho gaya, sab ko khabar jayegi'); },
-  pd(b) { const id = b.dataset.id, p = posts.find(x => x.id === id); if (!p || !canWrite()) return tick(id, true); tick(id, true); H.toast(p.t + ' aa gaya', () => tick(id, false)); },
+  pd(b) { const id = b.dataset.id, p = posts.find(x => x.id === id); if (!p) return; tick(id, true); H.toast(p.t + ' aa gaya', () => tick(id, false)); },
   pr: b => tick(b.dataset.id, false),
   py(b) { fs.doc('board/' + b.dataset.id).delete().catch(fail); H.toast('List se hata diya'); },
   px(b) { fs.doc('board/' + b.dataset.id).delete().catch(fail); H.toast('Elaan hata diya'); },
-  async out() { sessionStorage.setItem('ammi-out', 1); await auth.signOut(); location.reload(); }
+  async out() { await auth.signOut(); location.reload(); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) C[b.dataset.c](b); });
-document.addEventListener('submit', async e => { if (e.target.id !== 'af') return; e.preventDefault(); if (pushOk() && Notification.permission === 'default') askPush(); try { await auth.signInWithEmailAndPassword($('ae').value.trim(), $('ap').value); sessionStorage.removeItem('ammi-out'); } catch (x) { fail(x); } });
-document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'gn') C.nm(); if (e.target.id === 'pi') C.ps(); });
+document.addEventListener('submit', async e => { if (e.target.id !== 'af') return; e.preventDefault(); if (pushOk() && Notification.permission === 'default') askPush(); try { await auth.signInWithEmailAndPassword($('ae').value.trim(), $('ap').value); } catch (x) { fail(x); } });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'gn') document.querySelector('[data-c=go]') ? C.go() : C.nm(); if (e.target.id === 'pi') C.ps(); });
 $('dlg').addEventListener('close', () => sheet = '');
 
 const st = document.createElement('style');
@@ -257,7 +260,7 @@ document.head.append(st);
 window.CLOUD = {
   board() {
     if (!posts) return '';
-    const L = open_(), E = elaans(), W = canWrite(), e = H.esc; if (!W && !L.length && !E.length) return '';
+    const L = open_(), E = elaans(), W = canPost(), e = H.esc; if (!W && !L.length && !E.length) return '';
     return `<section class="box bd" style="margin-bottom:12px">${E.map(p => `<div class="el"><p><span data-raw>${e(p.t)}</span><small>${e((p.by ? p.by + ', ' : '') + ago(ms(p.at)))}</small></p>${admin || p.from === myId ? `<button data-c="px" data-id="${e(p.id)}" aria-label="Elaan hatao">×</button>` : ''}</div>`).join('')}
       ${L.length ? `<h3>Ye lana hai</h3>${L.slice(0, 3).map(lrow).join('')}${L.length > 3 ? `<button data-c="pl" style="width:100%;color:var(--link)">Sab dekho (${L.length})</button>` : ''}` : ''}
       ${W ? `<div class="row"><button class="btn two" data-c="pl">Kuch lana hai</button><button class="btn two" data-c="pe">Elaan karo</button></div>` : ''}</section>`;

@@ -78,8 +78,8 @@ function run() {
     if (top > upto) save('sys/sent', { board: top });
     for (const p of B) if (now - p.ms > (p.k === 'e' ? 3 : p.ok ? 10 : 1e4) * 864e5) drop('board/' + p.id);
     /* naya phone: sirf admin ko */
-    const asked = sent.asked || [], fresh = devs.filter(d => !d.ok && !d.blocked && !asked.includes(d.id));
-    if (fresh.length && push(devs.filter(d => d.admin), { title: 'Naya phone access maang raha hai', body: fresh.map(d => String(d.name || d.ua || 'Naam nahi likha').slice(0, 40)).join(', ') + '. Kholo aur accept karo.', tag: 'naya' })) save('sys/sent', { asked: asked.concat(fresh.map(d => d.id)).slice(-200) });
+    const asked = sent.asked || [], fresh = devs.filter(d => !d.ok && !d.blocked && d.name && !asked.includes(d.id));
+    if (fresh.length && push(devs.filter(d => d.admin), { title: 'Naya phone access maang raha hai', body: fresh.map(d => String(d.name).slice(0, 40)).join(', ') + '. Kholo aur accept karo.', tag: 'naya' })) save('sys/sent', { asked: asked.concat(fresh.map(d => d.id)).slice(-200) });
     return LOG;
   } finally { lock.releaseLock(); }
 }
