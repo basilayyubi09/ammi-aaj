@@ -1,0 +1,41 @@
+{
+ "id": "./",
+ "name": "Ammi aaj kaa pakaye ke",
+ "short_name": "Ammi Aaj",
+ "description": "Ghar ka roz ka menu: nashta, dopahar aur raat",
+ "lang": "ur-Latn",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#b1123c",
+ "theme_color": "#b1123c",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Dish add karo",
+   "url": "./#add"
+  },
+  {
+   "name": "Hafte ka menu",
+   "url": "./#hafta"
+  }
+ ]
+}

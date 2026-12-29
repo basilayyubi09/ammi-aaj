@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<title>Ammi aaj kaa pakaye ke</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Ghar ka roz ka menu: nashta, dopahar aur raat">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#b1123c">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ammi Aaj">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<style>@font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}.top{padding-top:env(safe-area-inset-top,0px)}</style>
+<script>window.APP=true;if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f2f3,#160a0d);--card:light-dark(#fff,#27151b);--ink:light-dark(#2a0b14,#fdeef1);--soft:light-dark(#74525c,#cda9b3);--line:light-dark(#eadde0,#45272f);--anaar:light-dark(#b1123c,#8a1033);--link:light-dark(#b1123c,#ff9db4);--zaf:#ffb52e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p{margin:0}h1{font-size:23px;line-height:1.1;font-weight:800}h2{font-size:22px;line-height:1.15;font-weight:800}h3{font-size:18px;font-weight:700}
+.w{max-width:760px;margin:auto;padding-inline:16px}
+button,.btn{font:700 16px/1.2 Figtree,system-ui,sans-serif;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:active,.btn:active{transform:scale(.97)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:14px;background:var(--anaar);color:#fff;text-decoration:none}
+.btn.two{background:var(--card);color:var(--link);box-shadow:inset 0 0 0 1.5px var(--line)}
+input[type=text],textarea{display:block;width:100%;font:500 16px/1.4 Figtree,system-ui,sans-serif;min-height:48px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);resize:vertical}
+::placeholder{color:var(--soft);opacity:1}
+:focus-visible{outline:3px solid var(--zaf);outline-offset:2px}
+[hidden]{display:none!important}.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}.pic{display:block;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:6;background:var(--anaar);color:#fff}
+.top .w{display:flex;align-items:center;gap:8px;min-height:60px}.top h1{flex:1;font-size:20px}#lis[aria-pressed=true]{background:var(--zaf);color:#2a0b14}
+#lbar{background:var(--zaf);color:#2a0b14;font-weight:600;font-size:15px;padding:8px 0;position:sticky;top:calc(60px + env(safe-area-inset-top,0px));z-index:5}#lbar .w{display:flex;align-items:center;gap:12px}#lbar span{flex:1}#lbar button{padding:6px 14px;border-radius:12px;background:#2a0b14;color:#fff;font-size:15px}
+.spk{outline:3px solid var(--zaf)!important;outline-offset:2px;border-radius:14px}
+.top button{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;background:#ffffff24;color:#fff;font-size:15px}
+#strip{background:var(--anaar);color:#fff;border-radius:0 0 26px 26px}
+.wk{display:flex;align-items:center;justify-content:space-between;font-weight:600}.wk button{width:44px;display:grid;place-items:center}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:760px;margin:auto;padding:4px 8px 18px}
+.days button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:66px;border-radius:16px;font-size:13px;font-weight:600}
+.days b{font-size:21px;font-weight:800;line-height:1}
+.days .on{background:#fff;color:#b1123c}.days .td{box-shadow:inset 0 0 0 2px var(--zaf);color:var(--zaf)}.days .td.on{background:var(--zaf);color:#2a0b14}
+#note{background:var(--zaf);color:#2a0b14;padding:10px 0;font-weight:600;font-size:15px}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" id="sym"></svg>
+<header class="top"><div class="w"><h1 id="ttl">Ammi aaj kaa pakaye ke</h1><claude-share hidden><button>Ghar wale jodo</button></claude-share><button data-a="lis" id="lis" aria-pressed="false" aria-label="Sunne ka mode"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button><button data-a="share" id="bhejo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>Bhejo</button></div></header>
+<div id="lbar" hidden><div class="w"><span>Ek baar dabao to sunai dega, dobara dabao to khulega.</span><button data-a="lis">Band karo</button></div></div>
+<div id="strip"></div>
+<div class="w" id="inst" hidden style="padding-top:16px"></div>
+<div id="note" role="status" hidden><div class="w"></div></div>
+<style>
+main{padding-block:20px 24px}
+.hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tag{font-size:14px;font-weight:700;padding:4px 12px;border-radius:20px;background:var(--zaf);color:#2a0b14}.kb{min-height:36px!important;padding:6px 14px!important;border-radius:20px;font-size:14px!important;color:var(--link);box-shadow:inset 0 0 0 1.5px var(--line);background:var(--card)}.lbl{font-weight:700;margin:14px 0 0}.cg .k{box-shadow:inset 0 0 0 2.5px var(--link)}.tag.j{background:var(--anaar);color:#fff}
+.meal{background:var(--card);border-radius:22px;padding:12px;margin-bottom:12px;box-shadow:0 2px 10px #2a0b1412}
+.mb{display:grid;grid-template-columns:92px 1fr auto;gap:14px;align-items:center;width:100%;text-align:left}
+.sd{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sd button,.xs{display:inline-flex;align-items:center;gap:7px;padding:5px 14px 5px 6px;border-radius:22px;font-size:15px;font-weight:600}
+.sd .pic,.xs .pic{width:32px;height:32px}
+.sd .sy{padding:5px 12px;color:var(--link);background:var(--bg)}.sd .sy .ic{width:22px;height:22px}.now .sd .sy{background:#fff;color:#8a0c2d}.dc .sy{width:44px;min-height:36px;display:grid;place-items:center;color:inherit;margin:-4px -8px -4px 0}
+.sd .in::after{content:"×";font-size:18px;line-height:1;opacity:.6}.sd .in{background:light-dark(#fae3e9,#4a1626);color:var(--ink)}.sd .op{border:1.5px dashed var(--soft);color:var(--soft);padding-left:12px}.sd .mo2{color:var(--link);padding:5px 8px}
+.now .sd .in{background:#fff;color:#2a0b14}.now .sd .op{border-color:#5b2a10;color:#5b2a10}.now .sd .mo2{color:#8a0c2d}
+.mb .pic{width:92px;height:92px}.meal small,.mr small{display:block;font-size:14px;font-weight:600;color:var(--soft)}
+.meal strong{display:block;font-size:21px;line-height:1.15;font-weight:800;margin-top:3px;overflow-wrap:break-word}
+.meal i{font-style:normal;font-size:14px;color:var(--link);padding:8px 12px;border-radius:12px;background:var(--bg)}
+.meal.now{background:var(--zaf);color:#2a0b14}.meal.now small{color:#5b2a10}.meal.now i{background:#fff;color:#b1123c}
+.prep{display:block;background:var(--card);border-radius:22px;padding:16px;box-shadow:0 2px 10px #2a0b1412}.prep ul{margin:8px 0 0;padding-left:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-block:14px}.row .btn{flex:1 1 140px}
+.dc{background:var(--card);border-radius:22px;margin-bottom:14px;overflow:hidden;box-shadow:0 2px 10px #2a0b1412;scroll-margin-top:72px}
+.dc>div:first-child{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);font-weight:800;font-size:18px}
+.dc>div:first-child span:first-child{flex:1}
+.dc.fri>div:first-child{background:var(--anaar);color:#fff}
+.dc.today{box-shadow:0 0 0 3px var(--zaf),0 8px 24px #ffb52e40}.dc.today>div:first-child{background:var(--zaf);color:#2a0b14}.dc.today .tag{background:#2a0b14;color:#fff}
+.dc.old{opacity:.62}
+.mr{display:grid;grid-template-columns:44px 82px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:7px 16px 7px 12px;font-size:17px}
+.mr .pic{width:44px;height:44px}.mr span small{color:var(--link);line-height:1.25}
+.cal{background:var(--card);border-radius:22px;padding:8px 8px 12px;margin-bottom:18px;box-shadow:0 2px 10px #2a0b1412}
+.cal .wk{color:var(--ink);font-size:18px;font-weight:800}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cg>span{font-size:13px;font-weight:600;color:var(--soft);padding-block:4px}
+.cg button{min-height:48px;border-radius:14px;display:grid;place-content:center;justify-items:center;gap:4px}
+.cg em{display:flex;gap:3px}.cg em u{width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1px #fff8}
+.cg .f{background:light-dark(#fae3e9,#4a1626)}.cg .t{background:var(--zaf);color:#2a0b14}.cg .o{opacity:.5}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px;margin:0 -16px 14px;scrollbar-width:none}.chips.wrap{flex-wrap:wrap;overflow:visible;padding:0;margin:8px 0 0}
+.chips button{flex:none;padding:8px 16px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:600}
+.chips [aria-pressed=true]{background:var(--anaar);color:#fff;box-shadow:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:14px}
+.tl{position:relative;display:grid;justify-items:center;align-content:start;gap:8px;text-align:center;padding:12px 6px;background:var(--card);border-radius:18px;font-size:15px;font-weight:600;box-shadow:0 1px 6px #2a0b1410;overflow-wrap:break-word}
+.tl .pic{width:66px;height:66px}.tl small{font-size:13px;color:var(--soft);font-weight:600}
+.tl[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--anaar)}
+.tl[aria-pressed=true]::after{content:"";position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--anaar) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/20px no-repeat}
+.box{background:var(--card);border-radius:22px;padding:16px;margin-bottom:20px;box-shadow:0 2px 10px #2a0b1412}.box label{display:block;margin-bottom:8px}.box .btn{width:100%;margin-top:10px}
+.stick{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom,0px));margin-top:14px}.stick .btn{width:100%;min-height:54px;font-size:18px;box-shadow:0 8px 24px #2a0b1455}
+.empty{padding:30px 0;color:var(--soft);text-align:center}
+</style>
+<main class="w" id="main"><p class="empty">Khul raha hai…</p></main>
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--card);box-shadow:0 -2px 16px #2a0b1420;padding-bottom:env(safe-area-inset-bottom,0px);z-index:7}
+nav div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:6px 6px 8px}
+nav button{display:grid;justify-items:center;gap:3px;font-size:13px;font-weight:600;color:var(--soft);min-height:56px;align-content:center}
+nav [aria-current=page]{color:var(--link);font-weight:800}
+nav .plus span{width:58px;height:58px;margin-top:-26px;border-radius:50%;background:var(--anaar);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 5px var(--bg),0 8px 18px #b1123c55}.plus .ic{width:30px;height:30px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:90dvh;border-radius:26px 26px 0 0;background:var(--bg);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#160a0db8}
+@media(min-width:700px){dialog{margin:auto;border-radius:26px}}
+.sh{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px 10px;z-index:1}
+.sh button{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--card);color:var(--link);box-shadow:inset 0 0 0 1.5px var(--line)}.sh .ic{stroke-width:2.6}
+.sb{padding:4px 16px 26px}.sb .lb{margin-bottom:2px}.sb>label,.sb .lb{display:block;font-weight:700;margin-top:18px}.sb>label{margin-bottom:8px}
+.cur{display:flex;gap:14px;align-items:center;font-size:22px;font-weight:800}.cur .pic{width:76px;height:76px}
+.dl{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:7px 4px;border-bottom:1px solid var(--line);font-weight:600}
+.dl .pic{width:44px;height:44px}.dl small{color:var(--soft);font-size:14px;font-weight:500}
+.sb pre{font:500 15px/1.5 Figtree,sans-serif;white-space:pre-wrap;background:var(--card);border-radius:16px;padding:14px;max-height:34vh;overflow:auto;margin:14px 0 0}
+.sb img{display:block;width:100%;border-radius:14px;border:1px solid var(--line)}
+#toast{position:fixed;inset:auto 12px calc(100px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;background:#2a0b14;color:#fff;border-radius:16px;padding:6px 8px 6px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:54px;z-index:9;box-shadow:0 8px 24px #0006,0 0 0 1px #ffffff2e}
+#toast button{color:var(--zaf);padding:8px 10px}
+</style>
+<nav aria-label="Safhe"><div id="nav"></div></nav>
+<dialog id="dlg" aria-labelledby="dlgT"><div class="sh"><h3 id="dlgT"></h3><button data-a="close" aria-label="Band karo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sb" id="dlgB"></div></dialog>
+<div id="toast" role="status" hidden><span></span><button data-a="undo"></button></div>
+<script src="config.js"></script>
+<script>if(window.AMMI_CONFIG&&AMMI_CONFIG.firebase&&AMMI_CONFIG.firebase.apiKey)document.write(['app','auth','firestore','messaging'].map(x=>'<script src="fb/firebase-'+x+'-compat.js"><\/script>').join('')+'<script src="cloud.js"><\/script>')</script>
+<script>
+{
+const APP=!!window.APP,$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DAY=['Itwar','Peer','Mangal','Budh','Jumerat','Jumma','Sanichar'],DS=['Itwar','Peer','Mangal','Budh','Jume','Jumma','Sani'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MEAL={nashta:'Nashta',dopahar:'Dopahar',raat:'Raat',meetha:'Meetha',saath:'Saath mein'};
+const TYPE={gosht:['Gosht','#8e2a14'],chicken:['Chicken','#e06a1b'],sabzi:['Sabzi','#3f8f3a'],daal:['Daal','#eda911'],chawal:['Chawal','#d9b45f'],machhli:['Machhli','#2a7f95'],anda:['Anda','#f7d64a'],roti:['Roti, nashta','#b9803f'],meetha:['Meetha','#d4568f'],snack:['Samosa, chaat','#c7772b'],saath:['Saath ki cheez','#8a6d75']};
+const FREQ={zyada:'Aksar',normal:'Normal',kam:'Kabhi kabhi'};
+
+/* naam se andaza: dish kis cheez ki hai aur pehle kya tayyari lagti hai */
+const guess=n=>[['meetha',/kheer|halwa|zarda|sheera|(f|ph)irni|custard|sevai|sheer |meetha|tukda|gulab|jalebi|rabdi|rasmalai|kulfi|falooda|mutanjan|basundi|shrikhand|malpua|cake|ice cream|brownie/],['chawal',/biryani|pula[ov]|tahari|khichdi|fried rice|mandi|laham|kabsa/],['machhli',/mach+h?li|bombil|bomal|fish|jhinga|prawn|pomfret|surmai/],['anda',/\band[ae]|egg|omelet/],['snack',/^(?!.*kadhi).*(samosa|pakod|bhajiya|cutlet|tikki|chaat|ragda|spring roll|nuggets|pizza|fries|dahi va)/],['chicken',/chicken|murgh?|tandoori|broast|shawarma|burger/],['gosht',/gosht|mutton|kh?eema|qeema|nihari|paya|kofta|keba?a?b|korma|qorma|khichda|haleem|kaleji|tikiya|bheja|ujdi|ojdi|ojhri|\bdil\b|shorba|dalcha|nalli|stew|tikka/],['daal',/da+l(?!i)|chole|chh?ole|chana|rajma|usal|matki|sambar|kadhi|misal|moong|masoor|lobia|chilla|pakoda|vada|\bmath\b|ghughri/],['chawal',/chawal|rice/],['roti',/paratha|roti|naan|pav|poha|upma|dosa|idli|puri|bread|toast|khari|thepla|sandwich|sabudana|uttapam|kulcha|chai|bhakri|dalia|flakes|berai|manda\b|pasta|noodles/]].find(x=>x[1].test(n.toLowerCase()+' '))?.[0]||'sabzi';
+const prepOf=n=>[[/rajma/,'Rajma bhigo do'],[/chana daal|shami/,'Chana daal bhigo do'],[/\bmath\b/,'Math bhigo do'],[/chh?ole|chana|chane/,'Chane bhigo do'],[/matki|misal|moong usal/,'Matki ankur kar ke rakho'],[/idli|dosa|uttapam/,'Batter tayyar rakho'],[/sabudana/,'Sabudana bhigo do'],[/nihari|paya/,'Raat se dheemi aanch pe rakho'],[/khichda|haleem/,'Gehun aur daal bhigo do'],[/biryani|tikka|tandoori|seekh/,'Gosht ya chicken marinate karo'],[/dahi vada/,'Urad daal bhigo do'],[/lobia/,'Lobia bhigo do']].find(x=>x[0].test(n.toLowerCase()))?.[1]||'';
+/* chunne ki list. * = shuru mein shamil, ~ = kabhi kabhi, + = aksar */
+const RAW={
+nashta:'*+Chai paratha,*Anda paratha,*Aloo paratha,*Methi paratha,*Poha,*Upma,*Misal pav,*Puri bhaji,*+Omelette pav,*Suji ka sheera,*Idli sambar,*Dosa chutney,*Besan chilla,*~Kheema pav,*~Sabudana khichdi,*Anda bhurji pav,*Bread butter chai,*Khari toast chai,Gobi paratha,Mooli paratha,Paneer paratha,Kheema paratha,Sandwich,French toast,Uttapam,Vada pav,Sevaiyan nashta,~Nihari naan,~Paya naan,~Halwa puri,Chana puri,Ande ka toast,Kulcha chole,Thepla,Bhakri lasun chutney,Dalia,Corn flakes doodh,Medu vada,Kaleji paratha',
+dopahar:'*+Daal chawal,*Khichdi kadhi,*Kadhi pakoda chawal,*Rajma chawal,*Tahari,*Lauki chana daal,*Bharwa baingan,*Gawar phali,*Matki ki usal,*Aloo palak,*~Karela,*~Turai,Zeera rice daal,Sambar chawal,Khatti daal chawal,Daal bafla,Kaddu ki sabzi,Tinda masala,Shimla mirch aloo,Patta gobi,Mooli ki bhaji,Sem ki phali,Arbi masala,Parwal,Chaulai ki bhaji,Ambadi ki bhaji,Shepu ki bhaji,Baingan aloo,Lobia,Moong ki daal,Tomato chutney khichdi,Pithla bhakri,Kachhe kele ki sabzi',
+dono:'*Masoor ki daal,*Bhindi masala,*Aloo gobi,*Baingan bharta,*Methi aloo,*Palak daal,*Chole,*Aloo matar,*Mix sabzi,*Aloo gosht,*Kheema matar,*Aloo kheema,*Daal gosht,*Anda masala,*~Machhli ka salan,Aloo shimla mirch kheema,Paneer masala,Palak paneer,Matar paneer,Soyabean masala,Mushroom masala,Aloo baingan,Dum aloo,Besan gatte',
+raat:'*+Chicken salan,*Chicken masala,*Palak gosht,*Bhindi gosht,*Lauki gosht,*Gosht korma,*Shami kebab paratha,*Daal fry jeera rice,*Chicken pulao,*~Seekh kebab roti,*~Kofta salan,*~Fried machhli,Methi chicken,Chicken karahi,White chicken karahi,Butter chicken,Chicken handi,Chicken tikka,Chicken fry,Chicken shorba,Mutton karahi,Mutton masala,Gobi gosht,Arbi gosht,Shalgam gosht,Turai gosht,Kheema karela,Kaleji masala,~Bheja fry,~Paya,~Khichda,~Haleem,Nalli gosht,Mutton stew,Chapli kebab,Kheema kebab,Jhinga masala,Chicken fried rice,Chicken noodles,Pav bhaji,Chicken roll,Shawarma ghar ka,Pasta,Burger ghar ka',
+jd:'*Mutton biryani,*Chicken biryani,*Mutton pulao,*~Dalcha chawal,Kheema biryani,Hyderabadi biryani,Yakhni pulao,Mandi,Matar pulao shami kebab,Mutton dum biryani,Kofta biryani,Zafrani pulao',
+jr:'*Nihari roti,*Tandoori chicken,*Mutton korma naan,*Chicken tikka paratha,Seekh kebab naan,Chicken 65,Butter chicken naan,Mutton karahi roti,Paya roti,Shawarma ghar ka,Broast ghar ka,Chicken angara,Boti kebab,Haleem',
+jm:'*Zarda,*Kheer,*Gajar ka halwa,*Firni,*Custard,*Sevaiyan,*~Shahi tukda,Lauki ka halwa,Gulab jamun,Rabdi,Fruit custard,Falooda,Moong daal halwa,Mutanjan,Rasmalai',
+'o:dawat':'*Mutton biryani,*Chicken tikka,*Mutton korma naan,*Tandoori chicken,*Shami kebab,*Shahi tukda,*Gulab jamun,Butter chicken naan,Seekh kebab,Chicken lollipop,Chicken 65,Shahi paneer,Mutton stew,White chicken karahi,Dum ka murgh,Chicken biryani,Zafrani pulao,Mutanjan,Fruit custard,Rasmalai,Kheer,Firni',
+'o:fitr':'*Sheer khurma@nm,*Sevaiyan@nm,*Mutton biryani@d,*Mutton korma naan,*Chicken tikka@r,Kiwami sevaiyan@nm,Dahi vade@d,Shami kebab,Chicken biryani@d,Dum ka murgh,Zarda,Shahi tukda',
+'o:adha':'*Kaleji masala@n,*Mutton biryani@d,*Seekh kebab,*Boti kebab@r,*Mutton korma naan,*Sheer khurma@m,Mutton raan@r,Chapli kebab,Kofta salan,Nihari roti,Paya roti,Bheja fry@n,Gurda kaleji@n,Mutton chaap@r,Tawa gosht,Dalcha chawal@d,Mutton pulao@d',
+'o:ramzan':'*Samosa@d,*Pakode@d,*Dahi vade@d,*Chana chaat@d,*Fruit chaat@d,*Kheema samosa@d,*Chicken cutlet@d,Aloo tikki@d,Spring roll@d,Ragda@d,Chicken roll@d,Kebab roll@d,Bread pakoda@d,Moong bhajiya@d,Papdi chaat@d,Nuggets@d,French fries@d,Haleem@dr,Nihari roti@r,Khajla pheni@n,Dahi roti@n',
+'o:khushi':'*Chicken biryani,*Chicken lollipop,*Pav bhaji,*Cake@m,*Ice cream@m,Chicken fried rice,Chicken 65,Pizza ghar ka,Pasta,Burger ghar ka,Shawarma ghar ka,Gulab jamun,Rasmalai',
+saath:'*Papad,*Achar,*Salad,*Raita,*Dahi,*Chole ki chutney,*Hari chutney,*Lasun ki chutney,*Pyaz nimbu,Imli ki chutney,Tamatar ki chutney,Pudina chutney,Nariyal ki chutney,Mirchi ka thecha,Mirchi fry,Kachumber,Boondi raita,Kheere ka raita,Kairi ka achar,Nimbu ka achar,Fryums,Chips,Roti,Tandoori roti,Naan,Bhakri,Sada chawal,Jeera rice,Ubla anda,Shorba,*Chai,Lassi,Chaas,*Khajoor,*Sharbat'};
+const CAT={nashta:'Nashta',dopahar:'Dopahar',raat:'Raat',saath:'Saath mein',jd:'Jumma dopahar',jr:'Jumma raat',jm:'Jumma meetha'};
+const OCC0={dawat:'Mehmaan, dawat',fitr:'Eid ul Fitr',adha:'Bakra Eid',ramzan:'Ramzan',khushi:'Khushi ka din'},JM={jd:'dopahar',jr:'raat',jm:'meetha'},LM={n:'nashta',d:'dopahar',r:'raat',m:'meetha'};
+const LIB={};for(const g in RAW)for(const w0 of RAW[g].split(',')){const[w,lm]=w0.split('@'),name=w.replace(/^[*+~]+/,''),at=lm&&[...lm].map(x=>LM[x]);for(const c of g==='dono'?['dopahar','raat']:[g])(LIB[c]??=[]).push({name,at,star:w[0]==='*',freq:/^\*?\+/.test(w)?'zyada':/^\*?~/.test(w)?'kam':'normal'})}
+const optOf=n=>/^(papad|achar|salad)$/i.test(n)?['dopahar','raat']:/^raita$/i.test(n)?['dopahar']:/^chai$/i.test(n)?['nashta']:/^(khajoor|sharbat)$/i.test(n)?['iftar']:[];
+const mk=(name,c,freq,at)=>{if(c==='saath')return{name,type:'saath',meals:['saath'],days:[],occ:{},freq:'normal',prep:prepOf(name),opt:optOf(name)};
+  const type=guess(name),sw=type==='meetha',o=c.startsWith('o:')?c.slice(2):'';
+  return{name,type,meals:JM[c]||o?[]:[c],days:[],occ:JM[c]?{jumma:[sw?'meetha':JM[c]]}:o?{[o]:at||(sw?['meetha']:o==='ramzan'?['dopahar']:['dopahar','raat'])}:{},freq:freq||'normal',prep:prepOf(name)}};
+
+/* dishes ki tasveerein: upar se dikhti plate */
+let sd=7;const rn=(a,b)=>{sd=(sd*16807)%2147483647;return a+(b-a)*(sd/2147483647)};
+const c=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,sc=(n,r,f)=>Array.from({length:n},(_,i)=>{const a=i*2.4+.5,d=r*Math.sqrt((i+.6)/n);return f(+(50+d*Math.cos(a)).toFixed(1),+(50+d*Math.sin(a)).toFixed(1),Math.round(rn(0,360)),i)}).join('');
+const bowl=(rim,inn)=>c(52,54,45,'#00000026')+c(50,50,46,rim)+c(50,50,40,'#00000022')+c(50,51,38,inn),shine='<path d="M9 42A42 42 0 0 1 38 10" stroke="#fff" stroke-opacity=".75" stroke-width="3" fill="none" stroke-linecap="round"/>';
+const plate=c(52,54,45,'#00000026')+c(50,50,46,'#fff')+c(50,50,46,'none','stroke="#d9d3d5"')+c(50,50,36,'#f1ecee');
+const leaf=(x,y,r,s=1)=>`<path d="M0-6q6 6 0 12q-6-6 0-12" fill="#3c9440" transform="translate(${x} ${y})rotate(${r})scale(${s})"/>`;
+const bit=(x,y,r,f,l,s=1)=>`<g transform="translate(${x} ${y})rotate(${r})scale(${s})"><path d="M-9-6q8-6 16 0q6 7 1 13q-9 6-16 1q-7-6-1-14z" fill="${f}"/><path d="M-6-4q6-4 11 0" stroke="${l}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`;
+const PN=sc(8,28,(x,y,r)=>`<g transform="translate(${x} ${y})rotate(${r})"><rect x="-7" y="-7" width="14" height="14" rx="3" fill="#fff6e0"/><path d="M-7 4v0a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3" fill="#e8d3a4"/></g>`)+sc(5,20,(x,y,r)=>leaf(x+4,y+5,r,.8));
+const P={
+gosht:bowl('#e9e4e0','#9c2f12')+sc(9,30,(x,y,r)=>c(x,y,4,'#c9571d'))+sc(6,23,(x,y,r)=>bit(x,y,r,'#5a1c0c','#a4513a'))+sc(6,28,(x,y,r)=>leaf(x+3,y-4,r,.8))+shine,
+chicken:bowl('#e9e4e0','#e0701c')+sc(8,31,(x,y)=>c(x,y,3.5,'#f39a3a'))+[[42,42,-35],[60,60,150]].map(([x,y,r])=>`<g transform="translate(${x} ${y})rotate(${r})"><path d="M14-3h13v6H14z" fill="#fff3e0"/>${c(28,-3,4,'#fff3e0')+c(28,3,4,'#fff3e0')}<path d="M-15 0q0-13 14-13q11 2 18 10v6q-7 8-18 10q-14 0-14-13z" fill="#a63f0c"/><path d="M-9-4q3-5 9-5" stroke="#e58a4a" stroke-width="3" fill="none" stroke-linecap="round"/></g>`).join('')+sc(6,30,(x,y,r)=>leaf(x,y,r,.8))+shine,
+sabzi:bowl('#e9e4e0','#c98a1c')+sc(17,33,(x,y,r,i)=>i%4===1?c(x,y,5.5,'#e2452c')+c(x-1.5,y-1.5,2,'#ff9a7a'):i%4===3?bit(x,y,r,'#f3d27a','#fff0c2',.75):`<g transform="translate(${x} ${y})rotate(${r})"><rect x="-8" y="-4" width="16" height="8" rx="4" fill="#3f8a34"/><path d="M-5-1.5H5" stroke="#8cc56b" stroke-width="2" stroke-linecap="round"/></g>`)+shine,
+daal:bowl('#e9e4e0','#f3b21f')+'<path d="M24 44q12-16 28-12t22 20q-6 18-24 18" stroke="#ffd46b" stroke-width="6" fill="none" stroke-linecap="round"/>'+sc(12,26,(x,y,r)=>`<path d="M-2 0h4" transform="translate(${x} ${y})rotate(${r})" stroke="#7a4210" stroke-width="2.2" stroke-linecap="round"/>`)+'<path d="M38 60q10 6 22-6" stroke="#b81c12" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M60 54l5-5" stroke="#3c6b22" stroke-width="3" stroke-linecap="round"/>'+[[42,38,20],[60,38,80],[34,54,140],[56,68,30]].map(a=>leaf(...a)).join('')+shine,
+chawal:plate+c(50,51,32,'#f0c56a')+sc(70,31,(x,y,r,i)=>`<path d="M-3.5 0h7" transform="translate(${x} ${y})rotate(${r})" stroke="${['#fff8e2','#f79a2b','#fff2c9','#ffd45e'][i%4]}" stroke-width="2.6" stroke-linecap="round"/>`)+bit(40,44,20,'#7c2d10','#c0693d')+bit(62,56,120,'#7c2d10','#c0693d')+bit(46,66,60,'#7c2d10','#c0693d',.8)+[[56,36,30],[34,58,80],[66,42,160]].map(a=>leaf(...a)).join(''),
+machhli:plate+'<path d="M16 50q16-20 40-15 12 3 18 12l12-9q-3 12 0 24l-12-9q-7 11-20 13-24 3-38-16z" fill="#c4661a"/><path d="M22 47q14-11 32-8" stroke="#f0a050" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M40 42l5 16M50 41l5 17M60 43l4 13" stroke="#7d350a" stroke-width="3" stroke-linecap="round"/>'+c(26,49,2.6,'#2a0b14')+c(68,72,9,'#ffd83d')+c(68,72,6.5,'#fff3a8')+'<path d="M68 66v12M62 72h12" stroke="#ffd83d" stroke-width="1.6"/>'+leaf(36,72,60,1.2)+leaf(46,76,110,1.2),
+anda:bowl('#e9e4e0','#d5621b')+[[38,40,-20],[62,44,30],[47,64,80]].map(([x,y,r])=>`<g transform="translate(${x} ${y})rotate(${r})"><ellipse rx="15" ry="12" fill="#fffdf6"/><circle r="7" fill="#ffb81f"/><circle cx="-2" cy="-2" r="2.2" fill="#ffe08a"/></g>`).join('')+sc(7,32,(x,y,r)=>leaf(x,y,r,.7))+shine,
+roti:c(52,54,42,'#00000026')+c(50,50,43,'#dda35a')+c(50,50,39,'#ecbd78')+'<path d="M50 50q8-8 13 2t-10 15-24-9 10-28 34 4-4 38" stroke="#cf9147" stroke-width="2.5" fill="none"/>'+sc(17,36,(x,y,r)=>`<ellipse rx="4.5" ry="3" transform="translate(${x} ${y})rotate(${r})" fill="#a5601f" fill-opacity=".75"/>`)+'<rect x="42" y="40" width="17" height="15" rx="3" fill="#fff0a3" transform="rotate(14 50 48)"/><path d="M45 44h9" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+meetha:bowl('#f5d9e4','#fff1d2')+'<path d="M26 46q14-14 30-8t16 20-24 12" stroke="#fbdc9c" stroke-width="5" fill="none" stroke-linecap="round"/>'+sc(11,27,(x,y,r,i)=>i%3?`<path d="M-4 0h8" transform="translate(${x} ${y})rotate(${r})" stroke="${i%3===1?'#6fae3f':'#e9701c'}" stroke-width="${i%3===1?3.4:1.6}" stroke-linecap="round"/>`:`<ellipse rx="6" ry="3.6" transform="translate(${x} ${y})rotate(${r})" fill="#c98a4b"/>`)+c(50,50,5,'#d4336f')+c(46,46,4,'#f07aa5')+c(55,47,4,'#e8558a')+shine,
+idli:plate+[[40,36],[63,42],[36,59]].map(([x,y])=>c(x+1,y+2,13,'#0000001f')+c(x,y,13,'#fffefb')+c(x-3,y-3,5,'#fff')+c(x,y,13,'none','stroke="#e6dfd6"')).join('')+c(62,66,13,'#dfe3e8')+c(62,66,10,'#d8631b')+leaf(62,64,40,.8),
+kebab:plate+[30,46,62].map(y=>`<rect x="20" y="${y-6}" width="50" height="13" rx="6.5" fill="#7a3113"/><path d="M27 ${y-2}h34" stroke="#b9683c" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/>`).join('')+c(75,44,8,'none','stroke="#d2578f" stroke-width="3"')+c(73,60,8,'none','stroke="#e58ab2" stroke-width="3"')+c(48,79,7,'#ffd83d')+c(48,79,5,'#fff3a8')+leaf(66,76,70,1.2),
+pav:plate+[[36,40],[62,38]].map(([x,y])=>`<rect x="${x-13}" y="${y-12}" width="26" height="25" rx="9" fill="#c97a2a"/><rect x="${x-10}" y="${y-10}" width="20" height="13" rx="6" fill="#eeb05c"/>`).join('')+c(50,67,16,'#dfe3e8')+c(50,67,13,'#d6401c')+c(46,64,3,'#f5894c')+leaf(54,67,50,.9)+leaf(47,71,120,.8),
+poha:plate+c(50,51,31,'#f2c738')+sc(60,30,(x,y,r,i)=>`<ellipse rx="3.6" ry="2.3" transform="translate(${x} ${y})rotate(${r})" fill="${['#ffe27a','#f7d251','#fff0b0'][i%3]}"/>`)+sc(7,25,(x,y)=>c(x,y,3.4,'#58a53c'))+sc(5,16,(x,y,r)=>`<ellipse rx="4" ry="2.8" transform="translate(${y} ${x})rotate(${r})" fill="#b5651d"/>`)+leaf(40,34,20,1.1)+leaf(62,62,80,1.1),
+papad:c(52,54,43,'#00000026')+c(50,50,44,'#e9b659')+c(50,50,40,'#f6d58a')+sc(26,37,(x,y,r,i)=>c(x,y,i%3?3.2:5,'#fbe7b4')+c(x+1,y+1,i%3?1.2:2,'#d79a3c'))+sc(12,34,(x,y)=>c(x,y,1.5,'#4a2a12')),
+achar:bowl('#d8b48a','#b8480e')+sc(9,28,(x,y,r,i)=>bit(x,y,r,i%2?'#d98b1c':'#7d9a2a','#f6d27a',.9))+sc(10,32,(x,y)=>c(x,y,1.8,'#5a1408'))+shine,
+chutney:bowl('#e9e4e0','#4f9a34')+'<path d="M26 50q10-18 26-14t18 20-18 14-14-12" stroke="#7fc25a" stroke-width="5" fill="none" stroke-linecap="round"/>'+sc(12,30,(x,y,r)=>c(x,y,1.8,'#2f6a20'))+leaf(50,46,30,1.4)+leaf(56,52,110,1.2)+shine,
+lal:bowl('#e9e4e0','#c03a1a')+'<path d="M26 50q10-18 26-14t18 20-18 14-14-12" stroke="#e8744a" stroke-width="5" fill="none" stroke-linecap="round"/>'+sc(5,24,(x,y)=>c(x,y,5.5,'#e6b45c')+c(x-1.5,y-1.5,2,'#fbe0a4'))+leaf(54,48,40,1.2)+shine,
+salad:plate+[[36,36],[60,34],[70,54]].map(([x,y])=>c(x,y,12,'#3f8f3a')+c(x,y,10,'#cfeab0')+sc(5,1,()=>'')+c(x-3,y,1.6,'#8fbf62')+c(x+3,y-2,1.6,'#8fbf62')+c(x+1,y+4,1.6,'#8fbf62')).join('')+[[32,59],[52,54]].map(([x,y])=>c(x,y,12,'#d9331f')+c(x,y,9,'#f26a52')+c(x-3,y-2,2,'#ffd9a8')+c(x+3,y+2,2,'#ffd9a8')).join('')+c(56,72,10,'none','stroke="#c9508c" stroke-width="3"')+c(56,72,5,'none','stroke="#e595bb" stroke-width="2.4"'),
+raita:bowl('#dfe3e8','#fffdf7')+'<path d="M28 46q14-14 28-8t14 20-22 10" stroke="#ece4d4" stroke-width="5" fill="none" stroke-linecap="round"/>'+sc(9,28,(x,y,r,i)=>i%2?c(x,y,3.6,'#8cc56b'):c(x,y,3.2,'#e2452c'))+sc(9,20,(x,y)=>c(x,y,1.3,'#7a4a1c'))+leaf(54,46,30,1.1)+shine,
+glass:c(52,54,38,'#00000026')+c(50,50,40,'#e4e9ee')+c(50,50,33,'#fff')+c(50,50,30,'#c98a52')+'<path d="M32 46q12-14 26-8t12 18" stroke="#e6b585" stroke-width="5" fill="none" stroke-linecap="round"/>'+shine,
+snack:plate+[[36,40,-14],[62,42,18],[48,64,4]].map(([x,y,a])=>`<g transform="translate(${x} ${y})rotate(${a})"><path d="M0-17q2-2 4 0l15 25q1 4-4 5h-27q-5-1-4-5z" fill="#b9691f"/><path d="M1-14l14 23h-26z" fill="#e2a04a"/><path d="M-9 10q10 4 23 0" stroke="#8e4a10" stroke-width="2" fill="none" stroke-dasharray="3 2.5"/>${c(-1,2,1.6,'#a85d18')+c(4,5,1.4,'#a85d18')}</g>`).join('')+c(75,66,9,'#dfe3e8')+c(75,66,6.5,'#4f9a34')+leaf(28,62,40,1.1),
+khajoor:plate+[[38,38,-30],[60,42,40],[44,60,10],[64,62,-50]].map(([x,y,a])=>`<g transform="translate(${x} ${y})rotate(${a})"><ellipse rx="13" ry="7.5" fill="#5a260f"/><path d="M-8-2q8-4 15 0M-6 3q7 2 12-1" stroke="#a45a30" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`).join(''),
+noodles:plate+c(50,51,31,'#f0b94e')+[0,1,2,3,4,5,6].map(i=>`<path d="M${24+i*2} ${36+i*5}q8-9 15 0t15 0 14-1" stroke="${i%2?'#ffe08a':'#d98f22'}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`).join('')+sc(9,27,(x,y,r,i)=>`<rect x="-5" y="-1.8" width="10" height="3.6" rx="1.8" transform="translate(${x} ${y})rotate(${r})" fill="${['#e2452c','#4f9a34','#f07a24'][i%3]}"/>`),
+paneer:bowl('#e9e4e0','#d9601a')+PN+shine,
+palakp:bowl('#e9e4e0','#3f7d2e')+PN+shine,
+khali:c(50,50,45,'none','stroke="#c9a9b2" stroke-width="2.5" stroke-dasharray="6 6"')+'<path d="M50 38v24M38 50h24" stroke="#c9a9b2" stroke-width="4" stroke-linecap="round"/>'};
+$('sym').innerHTML=Object.entries(P).map(([k,v])=>`<symbol id="p-${k}" viewBox="0 0 100 100">${v}</symbol>`).join('');
+const picOf=(n,t)=>{n=(n||'').toLowerCase();return !n?'khali':/oats/.test(n)?'daal':/noodle|pasta|macaroni|chow/.test(n)?'noodles':/paneer/.test(n)&&!/paratha/.test(n)?/palak/.test(n)?'palakp':'paneer':/khajoor/.test(n)?'khajoor':/fruit chaat/.test(n)?'salad':/dahi va/.test(n)?'raita':/samosa|pakod(a|e)$|cutlet|tikki|roll|nuggets|bhajiya/.test(n)?'snack':/papad|fryums|chips/.test(n)?'papad':/achar/.test(n)?'achar':/salad|kachumber|pyaz/.test(n)?'salad':/raita|dahi|chaas/.test(n)&&t==='saath'?'raita':/^(chai|lassi|sharbat)$/.test(n)?'glass':t==='saath'&&/chole|lasun|imli|tamatar|lal|mirch/.test(n)?'lal':t==='saath'&&/chutney/.test(n)?'chutney':t==='saath'&&/roti|naan|bhakri/.test(n)?'roti':t==='saath'&&/chawal|rice/.test(n)?'chawal':t==='saath'&&/anda/.test(n)?'anda':/idli|dosa|uttapam|medu/.test(n)?'idli':/keba?b|tikiya|tikka|tandoori|kofta/.test(n)?'kebab':/\bpav\b|bread|toast|burger|sandwich|khari/.test(n)?'pav':/zarda/.test(n)?'chawal':/poha|upma|sabudana|dalia|khichdi/.test(n)?'poha':P[t]?t:t==='saath'?'lal':'sabzi'};
+const pic=(n,t)=>`<svg class="pic" viewBox="0 0 100 100" aria-hidden="true"><use href="#p-${picOf(n,t)}"/></svg>`;
+
+/* tareekh */
+const p2=n=>String(n).padStart(2,'0'),D=k=>{const[a,b,c]=k.split('-');return new Date(+a,b-1,+c,12)},K=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const add=(k,n)=>{const d=D(k);d.setDate(d.getDate()+n);return K(d)},today=()=>K(new Date()),dow=k=>D(k).getDay(),num=k=>Math.round(Date.UTC(...k.split('-').map((x,i)=>i===1?x-1:+x))/864e5);
+const short=k=>+k.slice(8)+' '+MON[k.slice(5,7)-1],range=(a,b)=>{const r=[];for(let k=a;k<=b;k=add(k,1))r.push(k);return r};
+const month=o=>{const n=new Date(),a=new Date(n.getFullYear(),n.getMonth()+o,1,12),b=new Date(n.getFullYear(),n.getMonth()+o+1,0,12);return range(K(a),K(b))};
+
+/* data: ghar/dishes {items}, ghar/plan-YYYY-MM {days} */
+let db=null,dl=null,live=false,local=false,base={},M={},pend=[],q=Promise.resolve(),S={tab:'aaj',k:null,mo:0,f:'',q:'',cat:'nashta',own:'',aq:'',sel:[],per:'hafta'},F=null,cur=null,undoF=null,undoL='',tT;
+const TABS=['aaj','hafta','mahina','dishes','add'];
+const clone=x=>JSON.parse(JSON.stringify(x)),isO=x=>x&&typeof x==='object'&&!Array.isArray(x);
+const merge=(a,b)=>{for(const k in b)if(isO(b[k])&&isO(a[k]))merge(a[k],b[k]);else a[k]=clone(b[k]);return a};
+const rebuild=()=>{M=clone(base);for(const p of pend)merge(M[p.id]??={},p.patch)};
+const items=()=>M.dishes?.items||{},all=()=>Object.entries(items()).filter(([,d])=>d&&!d.off&&d.name).map(([id,d])=>({id,meals:[],days:[],freq:'normal',with:[],opt:[],occ:{},...d})).map(d=>d.days.length===1&&d.days[0]===5?{...d,days:[],meals:[],occ:{...d.occ,jumma:[...new Set([...(d.occ.jumma||[]),...d.meals])]}}:d);
+/* khaas mauqe */
+let OV={};const OCC=()=>({...OCC0,...Object.fromEntries(Object.entries(M.dishes?.occ||{}).filter(([,o])=>o&&!o.off).map(([i,o])=>[i,o.name]))});
+const occOf=k=>{const o=k in OV?OV[k]:day(k).occ;return o&&OCC()[o]?o:''};
+const at=(d,o,m)=>(d.occ[o]||[]).includes(m),reg=(d,k,m)=>d.meals.includes(m)&&(!d.days.length||d.days.includes(dow(k)));
+/* 3 = is mauqe ki dish, 2 = Jumma special, 1 = roz ki, 0 = nahi */
+const rank=(d,k,m)=>{const o=occOf(k);return o&&at(d,o,m)?3:dow(k)===5&&at(d,'jumma',m)?2:reg(d,k,m)||(o&&m==='meetha'&&(d.meals.includes(m)||at(d,'jumma',m)))?1:0};
+/* ghar ka routine: kis din, kis waqt aksar kya banta hai */
+const rout=()=>M.dishes?.rout||{},patOf=(k,m)=>{const R=rout(),a=R[dow(k)+m];return a?.length?a:R['x'+m]||[]};
+const sideOk=d=>/chutney|bharbat|mircha/i.test(d.name)&&d.meals.includes('saath')||/kheema/i.test(d.name)&&d.type==='gosht'&&!d.meals.includes('saath')&&!/bhaji/i.test(d.name);
+const ML=(k,m)=>occOf(k)==='ramzan'&&{nashta:'Sehri',dopahar:'Iftar'}[m]||MEAL[m];
+const day=k=>M['plan-'+k.slice(0,7)]?.days?.[k]||{};
+const nm=s=>s?(items()[s.id]&&!items()[s.id].off?items()[s.id].name:s.t||items()[s.id]?.name||''):'';
+/* saath ki cheezein: slot.x khali ho to dish ki apni jodi */
+const xn=e=>e.startsWith('t:')?e.slice(2):items()[e]&&!items()[e].off?items()[e].name:'';
+const ex=s=>(s?(s.x||items()[s.id]?.with||[]):[]).filter(e=>xn(e)),full=s=>[nm(s),...ex(s).map(xn)].filter(Boolean).join(' + ');
+const opts=(k,m)=>all().filter(d=>d.opt.includes(occOf(k)==='ramzan'&&m==='dopahar'?'iftar':m)&&!ex(day(k)[m]).includes(d.id)&&d.id!==day(k)[m]?.id);
+const slots=k=>['nashta','dopahar','raat',...(day(k).meetha||((dow(k)===5||occOf(k))&&occOf(k)!=='ramzan'&&all().some(d=>rank(d,k,'meetha')))?['meetha']:[])];
+function write(id,patch){
+  const p={id,patch};pend.push(p);merge(M[id]??={},patch);
+  q=q.then(async()=>{
+    try{
+      if(local){merge(base[id]??={},patch);localStorage.setItem('ajkp',JSON.stringify(base))}
+      else{const r=db.doc('ghar/'+id),go=()=>base[id]?r.update(patch):r.set(patch);
+        try{await go()}catch(e){if(e?.code!=='unavailable')throw e;await new Promise(s=>setTimeout(s,900+Math.random()*600));await go()}
+        merge(base[id]??={},patch)}
+      pend.splice(pend.indexOf(p),1);
+    }catch(e){pend.splice(pend.indexOf(p),1);rebuild();draw();undoF=null;toast(e?.code==='invalid_argument'?'Save nahi hua. Aapko sirf dekhne ki ijazat hai.':'Save nahi hua. Internet dekh kar dobara karo.')}
+  });
+}
+const ready=()=>live||(toast('Abhi khul raha hai, ek second ruko'),false);
+
+/* schedule banane ka hisaab */
+function make(keys,want,not){
+  const R=new Set(),W={},H={},items_=all(),by=Object.fromEntries(items_.map(d=>[d.id,d]));
+  for(const k of keys)for(const m of slots(k))if(want(day(k)[m],k,m))R.add(k+m);
+  for(const id in M)if(id.startsWith('plan-'))for(const k in M[id].days||{})for(const m in MEAL){const s=day(k)[m];if(s&&!R.has(k+m))for(const i of[s.id,...ex(s)])if(i)(H[i]??=[]).push(num(k))}
+  const get=(k,m)=>R.has(k+m)?W[k]?.[m]:day(k)[m];
+  for(const k of keys)for(const m of slots(k)){if(!R.has(k+m))continue;
+    let pool=items_.filter(d=>d.id!==not&&rank(d,k,m)),top=Math.max(0,...pool.map(d=>rank(d,k,m)));pool=pool.filter(d=>rank(d,k,m)===top);
+    const sp=pool.filter(d=>top===1&&d.days.length);if(sp.length)pool=sp;
+    let best=null,bs=-1e9,pat=false;const n=num(k),same=m==='dopahar'?get(k,'raat'):m==='raat'?get(k,'dopahar'):null,yest=get(add(k,-1),m);
+    /* aksar: 100 mein se 80 baar routine wali cheez */
+    if(top===1){const pt=patOf(k,m),pp=pool.filter(d=>(pt.includes(d.type)||d.freq==='zyada'&&pt.length)&&!(H[d.id]||[]).some(x=>Math.abs(x-n)<3));if(pp.length&&Math.random()<.8){pool=pp;pat=true}}
+    for(const d of pool){const gap=Math.min(30,...(H[d.id]||[]).map(x=>Math.abs(x-n)));
+      let s=gap*({zyada:2.4,kam:.4}[d.freq]||1)+Math.random()*8;if(gap<3)s-=gap?60:200;
+      if(same&&by[same.id]?.type===d.type)s-=14;if(!pat&&yest&&by[yest.id]?.type===d.type)s-=10;
+      if(s>bs)bs=s,best=d}
+    /* dawat, Eid, iftar: ek se zyada dish */
+    let xs=null;if(best&&top===3&&m!=='meetha'&&m!=='nashta'){const o=occOf(k),P=pool.filter(d=>d.id!==best.id&&d.type!=='meetha'&&!(H[d.id]||[]).includes(n)).map(d=>[Math.min(30,...(H[d.id]||[]).map(x=>Math.abs(x-n)))+(d.type===best.type&&o!=='ramzan'?0:12)+Math.random()*8,d]).sort((a,b)=>b[0]-a[0]).slice(0,o==='ramzan'?2:1).map(x=>x[1].id);xs=[...new Set([...P,...best.with])];for(const i of P)(H[i]??=[]).push(n)}
+    if(best&&top===1&&m==='raat'&&rout().side!==false&&(best.type==='daal'||best.type==='chawal')){const c=items_.filter(d=>sideOk(d)&&d.id!==best.id&&d.id!==get(k,'dopahar')?.id).map(d=>[Math.min(20,...(H[d.id]||[]).map(x=>Math.abs(x-n)))+Math.random()*8,d.id]).sort((a,b)=>b[0]-a[0])[0];if(c){xs=[c[1]];(H[c[1]]??=[]).push(n)}}
+    (W[k]??={})[m]=best?{id:best.id,t:best.name,p:false,x:xs}:null;if(best)(H[best.id]??=[]).push(n)}
+  return W;
+}
+function savePlan(W,msg){
+  const N={},O={};for(const k in W)for(const m in W[k]){const id='plan-'+k.slice(0,7);((N[id]??={days:{}}).days[k]??={})[m]=W[k][m];((O[id]??={days:{}}).days[k]??={})[m]=m==='occ'?day(k).occ||'':day(k)[m]?{p:false,x:null,...day(k)[m]}:null}
+  O_=clone(O);for(const id in N)write(id,N[id]);draw();
+  if(msg){undoF=()=>{for(const id in O_)write(id,O_[id])};toast(msg)}
+}
+let O_;
+const fill=(keys,msg)=>{if(!ready())return;if(!all().length){go('add');return}savePlan(make(keys.filter(k=>k>=today()),s=>!s),msg)};
+const redo=(keys,msg)=>ready()&&savePlan(make(keys.filter(k=>k>=today()),s=>!s||!s.p),msg);
+
+/* dikhana */
+const T=s=>items()[s?.id]?.type||guess(nm(s)),wkOf=k=>{const a=add(k,-((dow(k)+6)%7));return range(a,add(a,6))};
+const nowMeal=()=>{const d=new Date(),h=d.getHours()+d.getMinutes()/60;if(occOf(today())==='ramzan')return h<10?'nashta':h<19.5?'dopahar':'raat';return h<10.5?'nashta':h<15.5?'dopahar':'raat'};
+const long=k=>`${DAY[dow(k)]}, ${+k.slice(8)} ${D(k).toLocaleString('en',{month:'long'})}`;
+const badge=k=>(k===today()?'<span class="tag">Aaj</span>':k===add(today(),1)?'<span class="tag">Kal</span>':'')+(dow(k)===5&&k!==today()?'<span class="tag j">Jumma</span>':'');
+const otag=k=>occOf(k)?`<span class="tag j">${esc(OCC()[occOf(k)])}</span>`:'';
+const gaps=w=>w.some(k=>k>=today()&&slots(k).some(m=>!day(k)[m]));
+const preps=j=>{const o=new Map();for(const m of slots(j)){const s=day(j)[m];if(s)for(const i of[s.id,...ex(s)]){const d=items()[i];if(d?.prep&&!d.off)o.set(d.name,d.prep)}}return[...o]};
+const card=(k,m)=>{const s=day(k)[m],dd=s?.id&&all().find(d=>d.id===s.id),rk=dd?rank(dd,k,m):0,sp=rk===2?'Jumma special':rk===3&&occOf(k)!=='ramzan'?OCC()[occOf(k)].split(',')[0]+' special':'',n=nm(s),now=k===today()&&m===nowMeal();return `<div class="meal${now?' now':''}"><button class="mb" data-a="slot" data-k="${k}" data-m="${m}">${pic(n,T(s))}<span><small>${ML(k,m)}${now?', abhi':''}${sp?', '+esc(sp):''}</small><strong>${esc(n||'Abhi khali hai')}</strong></span><i>${n?'Badlo':'Chuno'}</i></button><div class="sd"><button class="sy" data-a="say" data-k="${k}" data-m="${m}" aria-label="Suno"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>${ex(s).map(e=>`<button class="in" data-a="tog" data-k="${k}" data-m="${m}" data-e="${esc(e)}" aria-label="${esc(xn(e))} hatao">${pic(xn(e),items()[e]?.type||guess(xn(e)))}${esc(xn(e))}</button>`).join('')}${m==='meetha'?'':opts(k,m).slice(0,5).map(d=>`<button class="op" data-a="tog" data-k="${k}" data-m="${m}" data-e="${esc(d.id)}">+ ${esc(d.name)}</button>`).join('')}${m==='meetha'||k<today()||ex(s).some(isLo)?'':`<button class="op" data-a="xs" data-k="${k}" data-m="${m}">+ Bacha hua</button>`}<button class="mo2" data-a="xs" data-k="${k}" data-m="${m}">Aur jodo</button></div></div>`};
+const dcard=k=>`<section class="dc ${k===today()?'today':(k<today()?'old ':'')+(dow(k)===5?'fri':'')}" data-day="${k}"><div><span>${DAY[dow(k)]}, ${short(k)}</span><button class="sy" data-a="say" data-k="${k}" aria-label="Is din ka menu suno"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>${otag(k)}${k===today()||k===add(today(),1)?badge(k).split('</span>')[0]+'</span>':''}</div>${slots(k).map(m=>{const s=day(k)[m],n=nm(s);return `<button class="mr" data-a="slot" data-k="${k}" data-m="${m}">${pic(n,T(s))}<small>${ML(k,m)}</small><span><strong>${esc(n||'Khali')}</strong>${ex(s).length?`<small>+ ${esc(ex(s).map(xn).join(', '))}</small>`:''}</span><small>${s?.p?'pakka':''}</small></button>`}).join('')}</section>`;
+const chev=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${n<0?'m15 5-7 7 7 7':'m9 5 7 7-7 7'}"/></svg>`;
+const acts=(w,x)=>w.at(-1)<today()?'':`<div class="row"><button class="btn two" data-a="${gaps(w)?'fill':'redo'}${x}">${gaps(w)?'Khali din bharo':'Naya menu banao'}</button></div>`;
+const strip=()=>{const w=wkOf(S.k);return `<div class="w wk"><button data-a="wk" data-n="-7" aria-label="Pichla hafta">${chev(-1)}</button><span>${short(w[0])} – ${short(w[6])}</span><button data-a="wk" data-n="7" aria-label="Agla hafta">${chev(1)}</button></div>${S.tab==='aaj'?`<div class="days">${w.map(k=>`<button data-a="din" data-k="${k}" class="${k===S.k?'on':''} ${k===today()?'td':''}" aria-pressed="${k===S.k}" aria-label="${long(k)}${k===today()?', aaj':''}">${DS[dow(k)]}<b>${+k.slice(8)}</b></button>`).join('')}</div>`:'<div style="height:8px"></div>'}`};
+const V={
+aaj(){const k=S.k,j=add(k,1),pr=preps(j);
+  return `<div class="hd"><h2>${long(k)}</h2>${badge(k)}${k>=today()?`<button class="kb" data-a="occ" data-k="${k}">${occOf(k)?esc(OCC()[occOf(k)])+', badlo':'Khaas din banao'}</button>`:otag(k)}<button class="kb" data-a="say" data-k="${k}">Poora din suno</button></div>${slots(k).map(m=>card(k,m)).join('')}${pr.length&&k>=today()?`<div class="prep"><h3>${k===today()?'Aaj raat':DAY[dow(k)]+' ki raat'} ye tayyari kar lo</h3><ul>${pr.map(([n,p])=>`<li><strong>${esc(n)}:</strong> ${esc(p)}</li>`).join('')}</ul></div>`:''}${k===today()&&slots(j).some(m=>day(j)[m])?`<h2 style="margin:22px 0 12px">Kal ka menu</h2>${dcard(j)}`:''}${k!==today()?'<div class="row"><button class="btn two" data-a="din" data-k="'+today()+'">Aaj par wapas jao</button></div>':''}${gaps(wkOf(k))?acts(wkOf(k),'W'):''}`},
+hafta(){const w=wkOf(S.k);return w.map(dcard).join('')+acts(w,'W')},
+mahina(){const w=month(S.mo),a=D(w[0]);
+  return `<div class="cal"><div class="wk"><button data-a="mo" data-n="-1" aria-label="Pichla mahina">${chev(-1)}</button><span>${a.toLocaleString('en',{month:'long'})} ${a.getFullYear()}</span><button data-a="mo" data-n="1" aria-label="Agla mahina">${chev(1)}</button></div><div class="cg">${[1,2,3,4,5,6,0].map(x=>`<span>${DS[x]}</span>`).join('')}${'<i></i>'.repeat((dow(w[0])+6)%7)}${w.map(k=>`<button data-a="jump" data-k="${k}" class="${k===today()?'t':(dow(k)===5?'f ':'')+(k<today()?'o ':'')+(occOf(k)?' k':'')}" aria-label="${long(k)}">${+k.slice(8)}<em>${['nashta','dopahar','raat'].filter(m=>day(k)[m]).map(m=>`<u style="background:${TYPE[T(day(k)[m])][1]}"></u>`).join('')}</em></button>`).join('')}</div></div>${acts(w,'M')}${w.filter(k=>k>=today()||slots(k).some(m=>day(k)[m])).map(dcard).join('')}`},
+dishes(){return `<button class="btn two" data-a="rout" style="width:100%;margin-bottom:12px">Ghar ka routine: kab kya banta hai</button><input type="text" id="dq" placeholder="Dish dhoondo" aria-label="Dish dhoondo" value="${esc(S.q)}" autocomplete="off"><div class="chips" role="group" aria-label="Kaunsi dishes" style="margin-top:12px">${[['','Sab'],...Object.entries(MEAL),['jumma','Jumma special'],['khaas','Khaas mauqa']].map(([v,t])=>`<button data-a="flt" data-v="${v}" aria-pressed="${S.f===v}">${t}</button>`).join('')}</div><div id="dg"></div>${APP&&!window.CLOUD?`<div class="box" style="margin-top:22px"><h3>Dusre phone mein le jao</h3><p style="margin:6px 0 12px;color:var(--soft)">Is phone ki sab dishes aur menu ek file mein bhejo, phir dusre phone par wahi file kholo.</p><button class="btn" data-a="exp">File bhejo</button><label class="btn two" style="display:flex;margin:10px 0 0;cursor:pointer">File kholo<input type="file" id="impf" accept=".txt,.json,text/plain,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>`:''}`},
+add(){const C=CATS();if(!C[S.cat])S.cat='nashta';const ch=L=>`<div class="chips wrap">${L.map(([v,t])=>`<button data-a="cat" data-v="${esc(v)}" aria-pressed="${S.cat===v}">${esc(t)}</button>`).join('')}`,E=Object.entries(C),o=S.cat.slice(2);
+  return `<p class="lbl" style="margin-top:0">Roz ka khana</p>${ch(E.slice(0,4))}</div><p class="lbl">Jumma special</p>${ch(E.slice(4,7).map(([v,t])=>[v,t.replace('Jumma ','').replace(/^./,x=>x.toUpperCase())]))}</div><p class="lbl">Khaas mauqa</p>${ch(E.slice(7))}<button data-a="newOcc" style="color:var(--link)">+ Naya mauqa</button></div><div style="height:18px"></div>${M.dishes?.occ?.[o]&&S.cat.startsWith('o:')?`<button class="btn two" data-a="delOcc" data-o="${esc(o)}" style="width:100%;margin-bottom:14px">"${esc(C[S.cat])}" mauqa hatao</button>`:''}<div class="box"><label for="own"><h3>Apni dishes likho</h3></label><textarea id="own" rows="3" placeholder="Ek line mein ek dish, ya comma laga kar jitni chaho">${esc(S.own)}</textarea><button class="btn" data-a="ownAdd">${S.cat==='saath'?'Saath ki cheezein':S.cat.startsWith('o:')?esc(C[S.cat])+' ke liye':C[S.cat]+' mein'} add karo</button></div><h3 style="margin-bottom:10px">Ya list se chuno</h3><input type="text" id="aq" placeholder="List mein dhoondo" aria-label="List mein dhoondo" value="${esc(S.aq)}" autocomplete="off"><div id="ag"></div><div class="stick" id="ab" hidden><button class="btn" data-a="selAdd"></button></div>`}
+};
+const CATS=()=>({...CAT,...Object.fromEntries(Object.entries(OCC()).map(([i,n])=>['o:'+i,n]))}),libOf=c=>LIB[c]||LIB['o:dawat'],libDish=(d,c)=>mk(d.name,c,d.freq,LIB[c]?d.at:null);
+const has=(h,d)=>d.meals.every(m=>h.meals.includes(m))&&Object.keys(d.occ).every(o=>d.occ[o].every(m=>at(h,o,m)));
+const when=d=>[d.meals.map(m=>MEAL[m]).join(', '),d.days.map(x=>DAY[x]).join(', '),d.occ.jumma?.length?'Jumma '+d.occ.jumma.map(m=>MEAL[m].toLowerCase()).join(', '):'',Object.keys(d.occ).filter(o=>o!=='jumma'&&d.occ[o].length&&OCC()[o]).map(o=>OCC()[o].split(',')[0]).join(', ')].filter(Boolean).join(' · ');
+const byName=()=>Object.fromEntries(all().map(d=>[d.name.toLowerCase(),d]));
+function dGrid(){const q=S.q.trim().toLowerCase(),L=all().filter(d=>(!q||d.name.toLowerCase().includes(q))&&(!S.f||(S.f==='jumma'?d.occ.jumma?.length:S.f==='khaas'?Object.keys(d.occ).some(o=>o!=='jumma'&&d.occ[o].length):d.meals.includes(S.f)||(S.f==='meetha'&&d.type==='meetha')))).sort((a,b)=>a.name.localeCompare(b.name));
+  $('dg').innerHTML=L.length?`<p style="color:var(--soft)">${L.length} dishes. Badalne ya hatane ke liye dish dabao.</p><div class="tiles">${L.map(d=>`<button class="tl" data-a="edit" data-id="${esc(d.id)}">${pic(d.name,d.type)}<span>${esc(d.name)}</span><small>${esc(when(d))}${d.with.length?'<br>+ '+esc(d.with.map(xn).filter(Boolean).join(', ')):''}</small></button>`).join('')}</div>`:'<p class="empty">Yahan koi dish nahi hai. Neeche + dabao aur add karo.</p>'}
+function aGrid(){const q=S.aq.trim().toLowerCase(),B=byName(),c=S.cat,L=libOf(c).filter(d=>{const h=B[d.name.toLowerCase()];return(!h||!has(h,libDish(d,c)))&&(!q||d.name.toLowerCase().includes(q))});
+  $('ag').innerHTML=L.length?`<div class="tiles">${L.map(d=>`<button class="tl" data-a="pick" data-n="${esc(d.name)}" aria-pressed="${S.sel.includes(c+'|'+d.name)}">${pic(d.name,c==='saath'?c:guess(d.name))}<span>${esc(d.name)}</span></button>`).join('')}</div>`:`<p class="empty">${q?'List mein nahi mili. Upar likh kar add kar lo.':'Is list ki sab dishes aa chuki hain.'}</p>`;selBar()}
+const selBar=()=>{$('ab').hidden=!S.sel.length;$('ab').firstChild.textContent=S.sel.length+(S.sel.length>1?' dishes':' dish')+' add karo'};
+const NAV=[['aaj','Aaj','<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M9 15h6"/>'],['hafta','Hafta','<rect x="4" y="4" width="16" height="4.5" rx="1.5"/><rect x="4" y="10" width="16" height="4.5" rx="1.5"/><rect x="4" y="16" width="16" height="4.5" rx="1.5"/>'],['add','Dish add karo','<path d="M12 5v14M5 12h14"/>'],['mahina','Mahina','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9.5h16M4 14.8h16M9.3 9.5V20M14.7 9.5V20"/>'],['dishes','Dishes','<path d="M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM2 11h20M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/>']];
+function draw(){
+  S.k??=today();if(!live&&!all().length)return;if(!all().length&&S.tab!=='add')S.tab='add';
+  $('nav').innerHTML=NAV.map(([t,l,p])=>`<button data-a="tab" data-t="${t}"${t==='add'?' class="plus" aria-label="'+l+'"':''}${S.tab===t?' aria-current="page"':''}><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg></span>${t==='add'?'':l}</button>`).join('');
+  $('ttl').textContent={aaj:'Ammi aaj kaa pakaye ke',hafta:'Hafte ka menu',mahina:'Mahine ka menu',dishes:'Hamari dishes',add:'Dishes add karo'}[S.tab];
+  $('bhejo').hidden=S.tab==='dishes'||S.tab==='add';
+  $('strip').innerHTML=S.tab==='aaj'||S.tab==='hafta'?strip():'<div style="height:10px"></div>';
+  const f=document.activeElement?.id,had=['own','aq','dq'].includes(f)&&$('main').dataset.t===S.tab;
+  if(had){if(S.tab==='add')aGrid();else dGrid();return}
+  $('main').dataset.t=S.tab;$('main').innerHTML=V[S.tab]();if(S.tab==='dishes'){dGrid();const c=document.querySelector('.chips'),b=c.querySelector('[aria-pressed=true]');c.scrollLeft=b.offsetLeft-c.clientWidth/2+b.offsetWidth/2}if(S.tab==='add')aGrid();
+}
+const toDay=k=>{const e=document.querySelector(`[data-day="${k}"]`);e?.scrollIntoView({block:'start'})};
+function go(t){S.tab=t;if(t==='aaj'||t==='hafta')S.k=today();if(t==='mahina')S.mo=0;if(location.hash!=='#'+t)location.hash=t;draw();scrollTo(0,0);if((t==='hafta'&&dow(today())!==1)||t==='mahina'&&0)toDay(today())}
+function toast(t){const b=$('toast').lastChild;$('toast').hidden=false;$('toast').firstChild.textContent=t;b.hidden=!undoF;b.textContent=undoL||'Wapas lo';undoL='';clearTimeout(tT);tT=setTimeout(()=>{$('toast').hidden=true;undoF=null},undoF?9000:4000);($('dlg').open?$('dlg'):document.body).append($('toast'))}
+const open=(t,h)=>{$('dlgT').textContent=t;$('dlgB').innerHTML=h;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0},close=()=>$('dlg').close();
+
+/* dish badalna */
+function last(id,k){let b=null;for(const p in M)if(p.startsWith('plan-'))for(const x in M[p].days||{})if(x<k&&(!b||x>b)&&Object.values(M[p].days[x]).some(s=>s?.id===id))b=x;return b?num(k)-num(b)+' din pehle':''}
+function pickList(){const v=($('find')?.value||'').trim(),l=v.toLowerCase(),{k,m}=cur;
+  const L=all().filter(d=>l?d.name.toLowerCase().includes(l):rank(d,k,m)).sort((a,b)=>rank(b,k,m)-rank(a,k,m)||a.name.localeCompare(b.name));
+  $('pl').innerHTML=(v&&!L.some(d=>d.name.toLowerCase()===l)?`<button class="dl" data-a="txt" data-t="${esc(v)}">${pic(v,guess(v))}<span>"${esc(v)}" likh do<br><small>Sirf is din ke liye</small></span></button>`:'')+L.map(d=>`<button class="dl" data-a="set" data-id="${esc(d.id)}">${pic(d.name,d.type)}<span>${esc(d.name)}${rank(d,k,m)>1?`<br><small style="color:var(--link)">${rank(d,k,m)===3?esc(OCC()[occOf(k)]):'Jumma special'}</small>`:''}</span><small>${last(d.id,k)}</small></button>`).join('')}
+function slotSheet(k,m){cur={k,m};const s=day(k)[m];
+  open(`${DAY[dow(k)]} ${short(k)}, ${ML(k,m)}`,`<div class="cur">${pic(nm(s),T(s))}<span>${esc(nm(s)||'Abhi khali hai')}</span></div><div class="row"><button class="btn" data-a="other">Koi aur batao</button><button class="btn two" data-a="clear">Khali karo</button></div><button class="btn two" style="width:100%;margin-bottom:12px" data-a="xs" data-k="${k}" data-m="${m}">${ex(s).length?'Saath mein: '+esc(ex(s).map(xn).join(', ')):'Saath mein kuch jodo'}</button><div class="chips wrap">${['Dawat hai','Bahar se','Sirf bacha hua khana'].map(t=>`<button data-a="txt" data-t="${t}">${t}</button>`).join('')}</div><label for="find">Ya khud chuno</label><input type="text" id="find" placeholder="Dish ka naam likho" autocomplete="off"><div id="pl" style="margin-top:10px"></div>`);pickList()}
+/* bacha hua: kal ke khane, aur aaj ke pehle wale khane */
+const isLo=e=>/^t:(Kal ka |Nashte ka |Dopahar ka )/.test(e);
+function lefts(k,m){const L=[],y=add(k,-1),put=(s,w)=>{if(s)for(const n of[nm(s),...ex(s).filter(e=>!isLo(e)&&items()[e]?.type!=='saath').map(xn)])if(n&&!/^(Dawat hai|Bahar se|Kal ka )/.test(n)&&!L.includes(w+n))L.push(w+n)};
+  if(m==='raat'){put(day(k).dopahar,'Dopahar ka ')}
+  for(const q of['raat','dopahar','meetha'])put(day(y)[q],'Kal ka ');return[...L,'Kal ka bacha hua'].map(n=>'t:'+n)}
+/* saath mein: papad, chutney ya doosri dish */
+function xList(){const v=($('fx')?.value||'').trim(),l=v.toLowerCase(),{k,m}=cur,s=day(k)[m],X=ex(s),f=d=>d.id!==s?.id&&(!l||d.name.toLowerCase().includes(l)),so=(a,b)=>a.name.localeCompare(b.name),side=d=>d.meals.includes('saath');
+  const tl=L=>`<div class="tiles">${L.map(d=>`<button class="tl" data-a="xt" data-e="${esc(d.id)}" aria-pressed="${X.includes(d.id)}">${pic(d.name,d.type)}<span>${esc(d.name)}</span></button>`).join('')}</div>`;
+  const Q=lefts(k,m),A0=Q.map(e=>({id:e,name:xn(e),type:guess(xn(e))})).filter(f);
+  const A1=[...X.filter(e=>e.startsWith('t:')&&!Q.includes(e)).map(e=>({id:e,name:xn(e),type:guess(xn(e))})).filter(f),...all().filter(d=>side(d)&&f(d)).sort(so)],B1=all().filter(d=>!side(d)&&f(d)&&(l||X.includes(d.id)||rank(d,k,m))).sort(so);
+  $('xl').innerHTML=(v&&![...A0,...A1,...B1].some(d=>d.name.toLowerCase()===l)?`<button class="btn two" style="width:100%;margin-top:12px" data-a="xt" data-e="t:${esc(v)}">"${esc(v)}" jod do</button>`:'')+(A0.length?'<div class="lb">Bacha hua khana</div>'+tl(A0):'')+(A1.length?'<div class="lb">Saath ki cheezein</div>'+tl(A1):'')+(B1.length?'<div class="lb">Doosri dish bhi</div>'+tl(B1):'')}
+function xBar(){const{k,m}=cur,s=day(k)[m],d=items()[s?.id],X=ex(s),Y=X.filter(e=>!isLo(e));$('xb').innerHTML=(d&&Y.length&&JSON.stringify([...Y].sort())!==JSON.stringify([...(d.with||[])].sort())?`<button class="btn two" data-a="always" style="margin-bottom:8px">Har baar aise hi rakho</button>`:'')+'<button class="btn" data-a="close">Ho gaya</button>';$('xc').textContent=X.length?X.map(xn).join(', '):'Abhi kuch nahi'}
+function xSheet(k,m){cur={k,m};const s=day(k)[m];
+  open('Saath mein kya hai',`<div class="cur">${pic(nm(s),T(s))}<span>${esc(nm(s)||MEAL[m])}<br><small id="xc" style="font-size:16px;font-weight:600;color:var(--link)"></small></span></div><input type="text" id="fx" style="margin-top:14px" placeholder="Dhoondo ya naya likho" aria-label="Dhoondo ya naya likho" autocomplete="off"><div id="xl"></div><div class="stick" id="xb" style="bottom:12px"></div>`);xList();xBar()}
+const tog=(k,m,e,msg)=>{const s=day(k)[m]||{id:'',t:'',p:false},X=ex(s),on=X.includes(e);savePlan({[k]:{[m]:{...s,x:on?X.filter(x=>x!==e):[...X,e].slice(0,8)}}},msg&&xn(e)+(on?' hata diya':' jod diya'))};
+const setSlot=(s,msg)=>{if(!ready())return;const{k,m}=cur;close();savePlan({[k]:{[m]:s}},msg)};
+
+/* routine */
+let RT={d:'x',m:'dopahar'};
+function routSheet(){const R=rout(),{d,m}=RT,K=d+m,L=R[K]||[],nT=k=>(R[k]||[]).map(t=>TYPE[t]?.[0].split(',')[0]).filter(Boolean).join(', '),t=$('dlg').open?$('dlg').scrollTop:0,DD=[['x','Har din'],...[6,0,1,2,3,4].map(x=>[''+x,DAY[x]])];
+  const sum=DD.flatMap(([v,n])=>['nashta','dopahar','raat'].filter(q=>R[v+q]?.length).map(q=>`<li><strong>${n}, ${MEAL[q].toLowerCase()}:</strong> ${esc(nT(v+q))}</li>`)).join('');
+  open('Ghar ka routine',`<p style="color:var(--soft)">Naya menu banate waqt aksar yahi cheezein aayengi, kabhi kabhi kuch aur bhi.</p><div class="box" style="margin:12px 0 0"><ul style="margin:0;padding-left:20px">${sum||'<li>Abhi kuch set nahi</li>'}<li><strong>Jumma:</strong> apni Jumma special list se</li></ul></div><div class="lb">Kis din</div><div class="chips wrap">${DD.map(([v,n])=>`<button data-a="rd" data-v="${v}" aria-pressed="${d===v}">${n}</button>`).join('')}</div><div class="lb">Kis waqt</div><div class="chips wrap">${['nashta','dopahar','raat'].map(v=>`<button data-a="rm" data-v="${v}" aria-pressed="${m===v}">${MEAL[v]}</button>`).join('')}</div><div class="lb">${DD.find(x=>x[0]===d)[1]}, ${MEAL[m].toLowerCase()} mein aksar kya</div><div class="chips wrap">${Object.entries(TYPE).filter(([v])=>v!=='saath').map(([v,x])=>`<button data-a="rt" data-v="${v}" aria-pressed="${L.includes(v)}">${x[0]}</button>`).join('')}</div><div class="lb">Raat ki daal ya khichdi ke saath</div><div class="chips wrap"><button data-a="rs" aria-pressed="${R.side!==false}">Chutney ya kheema khud lagao</button></div><button class="btn" data-a="rgo" style="width:100%;margin-top:20px">Kal se naya menu banao</button>`);$('dlg').scrollTop=t}
+/* sunna: Roman Urdu ko Hindi harfon mein badal kar awaaz ko dete hain, taake talaffuz theek ho */
+const DV={sunai:"सुनाई",dega:"देगा",khulega:"खुलेगा",sunne:"सुनने",mode:"मोड",dabao:"दबाओ",dobara:"दोबारा",ek:"एक",volume:"वॉल्यूम"};{const a=`aaj आज kal कल aur और ammi अम्मी kaa का ka का ki की ke के kya क्या pakega पकेगा pakaye पकाएं hai है hain हैं mein में se से par पर ya या to तो nahi नहीं abhi अभी khali ख़ाली saath साथ raat रात raate रातें dopahar दोपहर nashta नाश्ता nashte नाश्ते meetha मीठा sehri सहरी iftar इफ़्तार
+peer पीर mangal मंगल budh बुध jumerat जुमेरात jume जुमेरात jumma जुमा sanichar शनिचर sani शनिचर itwar इतवार jan जनवरी january जनवरी feb फ़रवरी february फ़रवरी mar मार्च march मार्च apr अप्रैल april अप्रैल may मई jun जून june जून jul जुलाई july जुलाई aug अगस्त august अगस्त sep सितंबर september सितंबर oct अक्टूबर october अक्टूबर nov नवंबर november नवंबर dec दिसंबर december दिसंबर
+daal दाल dal दाल chawal चावल khichdi खिचड़ी salan सालन sabzi सब्ज़ी gosht गोश्त chicken चिकन mutton मटन kheema क़ीमा keema क़ीमा bheja भेजा kaleji कलेजी dil दिल ujdi ओझड़ी paya पाया anda अंडा ande अंडे uble उबले bhurji भुर्जी chutney चटनी wala वाला wali वाली pyaz प्याज़ tamatar टमाटर hari हरी hara हरा mirch मिर्च mircha मिर्चा tala तला poha पोहा matki मटकी ghughri घुघरी chane चने chana चना chai चाय paratha पराठा omelette ऑमलेट pav पाव
+bhindi भिंडी lauki लौकी arvi अरवी phali फली aloo आलू palak पालक nenua नेनुआ methi मेथी pulao पुलाव biryani बिरयानी tahari तहारी laham लहम mandi मंदी bhaji भाजी tikiya टिकिया shami शामी kebab कबाब sadi सादी milwan मिलवां moong मूंग patti पत्ती bombil बोंबिल bomal बोंबिल matar मटर usal उसल berai बेराई manda मांडा angara अंगारा koi कोई bhi भी item आइटम shimla शिमला sandwich सैंडविच special स्पेशल dalcha दालचा chole छोले bharbat भरबट tilli तिल्ली rice राइस
+machhli मछली fry फ़्राई achari अचारी muthiya मुठिया shorba शोरबा oats ओट्स pasta पास्ता noodles नूडल्स hotel होटल sukha सूखा mumbai मुंबई paneer पनीर papad पापड़ achar अचार salad सलाद raita रायता dahi दही lasun लहसुन nimbu नींबू khajoor खजूर sharbat शरबत lassi लस्सी chaas छाछ roti रोटी naan नान
+zarda ज़र्दा kheer खीर gajar गाजर halwa हलवा firni फ़िरनी custard कस्टर्ड sevaiyan सेवइयां shahi शाही tukda टुकड़ा gulab गुलाब jamun जामुन sheer शीर khurma ख़ुरमा cake केक ice आइस cream क्रीम korma क़ोरमा tandoori तंदूरी tikka टिक्का seekh सीख़ boti बोटी masala मसाला samosa समोसा pakode पकौड़े vade वड़े chaat चाट fruit फ़्रूट cutlet कटलेट lollipop लॉलीपॉप dhokla ढोकला
+bhejo भेजो badlo बदलो chuno चुनो jodo जोड़ो bacha बचा hua हुआ khaas ख़ास din दिन banao बनाओ hafta हफ़्ता hafte हफ़्ते mahina महीना mahine महीने dish डिश dishes डिशेज़ add ऐड karo करो kuch कुछ menu मेन्यू hatao हटाओ save सेव band बंद ho हो gaya गया sirf सिर्फ़ khana खाना khane खाने dawat दावत bahar बाहर batao बताओ pichla पिछला agla अगला naya नया nayi नई hamari हमारी hamare हमारे ghar घर roz रोज़ mauqa मौक़ा mauqe मौक़े mehmaan मेहमान eid ईद ul उल fitr फ़ित्र bakra बक़रा ramzan रमज़ान khushi ख़ुशी har हर baar बार aise ऐसे hi ही rakho रखो bhigo भिगो do दो math मठ taiyari तैयारी tayyari तैयारी ye ये kar कर lo लो routine रूटीन kab कब banta बनता likho लिखो apni अपनी list लिस्ट whatsapp व्हाट्सऐप kholo खोलो copy कॉपी photo फ़ोटो suno सुनो poora पूरा cheezein चीज़ें cheez चीज़ doosri दूसरी aam आम kitne कितने kis किस waqt वक़्त aksar अक्सर normal नॉर्मल marinate मैरिनेट dheemi धीमी aanch आंच pe पे pehle पहले sab सब jao जाओ wapas वापस lagao लगाओ is इस us उस kaunsi कौनसी pakka पक्का gehun गेहूं sambar सांभर bread ब्रेड butter बटर toast टोस्ट french फ़्रेंच vada वड़ा nihari निहारी dalia दलिया corn कॉर्न flakes फ़्लेक्स kadhi कढ़ी pakoda पकोड़ा rajma राजमा turai तुरई tinda टिंडा gobi गोभी chaulai चौलाई ambadi अंबाड़ी tomato टोमैटो soyabean सोयाबीन kofta कोफ़्ता fried फ़्राइड karahi कढ़ाई white वाइट handi हांडी khichda खिचड़ा stew स्टू jhinga झींगा roll रोल shawarma शवरमा burger बर्गर hyderabadi हैदराबादी zafrani ज़ाफ़रानी broast ब्रोस्ट rabdi रबड़ी falooda फ़ालूदा gurda गुर्दा chaap चांप spring स्प्रिंग ragda रगड़ा papdi पापड़ी nuggets नगेट्स fries फ़्राइज़ sabudana साबूदाना baingan बैंगन kachumber कचूमर boondi बूंदी fryums फ़्रायम्स chips चिप्स sada सादा lobia लोबिया pudina पुदीना medu मेदु murgh मुर्ग़`.split(/\s+/);for(let i=0;i<a.length;i+=2)DV[a[i]]=a[i+1]}
+const CN=[['chh','छ'],['kh','ख'],['gh','घ'],['ch','च'],['jh','झ'],['th','थ'],['dh','ध'],['ph','फ'],['bh','भ'],['sh','श'],['k','क'],['q','क़'],['g','ग'],['j','ज'],['t','त'],['d','द'],['n','न'],['p','प'],['b','ब'],['m','म'],['y','य'],['r','र'],['l','ल'],['v','व'],['w','व'],['s','स'],['h','ह'],['z','ज़'],['f','फ़'],['c','क'],['x','क्स']];
+const VW=[['aa','आ','ा'],['ee','ई','ी'],['oo','ऊ','ू'],['ai','ऐ','ै'],['au','औ','ौ'],['a','अ',''],['i','इ','ि'],['u','उ','ु'],['e','ए','े'],['o','ओ','ो']];
+function devW(w){let o='',i=0,pc='';while(i<w.length){const v=VW.find(x=>w.startsWith(x[0],i)),c0=!v&&CN.find(x=>w.startsWith(x[0],i));
+    if(v){const end=i+v[0].length>=w.length;o+=pc?(v[0]==='a'&&end?'ा':v[0]==='i'&&end?'ी':v[0]==='u'&&end?'ू':v[2]):(v[0]==='a'&&end?'आ':v[1]);i+=v[0].length;pc=''}
+    else if(c0){if(pc===c0[1])o+='्';o+=c0[1];pc=c0[1];i+=c0[0].length}else{o+=w[i++];pc=''}}return o}
+const dev=t=>t.replace(/[A-Za-z]+/g,w=>DV[w.toLowerCase()]||devW(w.toLowerCase()));
+let tts=null,spEl=null,spT=0;const syn=window.speechSynthesis;try{syn?.getVoices()}catch{}
+const unmark=()=>{spEl?.classList.remove('spk');spEl=null;clearTimeout(spT)};
+function speak(t,el){unmark();t=t.replace(/\s*\n+\s*/g,'. ').replace(/[+×]/g,' ').replace(/[–-]/g,' se ').replace(/\s+/g,' ').trim().slice(0,1500);if(!t)return;
+  if(el){spEl=el;el.classList.add('spk');spT=setTimeout(unmark,20000)}
+  const h=dev(t),bad=()=>{unmark();undoF=null;toast('Awaaz nahi chali. Phone ka volume dekho aur dobara dabao.')};
+  if(tts)return tts.speak(h,{language:'hi',rate:.95}).then(unmark,e=>e?.code==='stopped'?0:e?.code==='not_granted'?(unmark(),undoF=null,toast('Is app ki awaaz band hai')):bad());
+  if(!syn||!window.SpeechSynthesisUtterance){unmark();undoF=null;return toast('Claude app ke andar awaaz nahi chalti. Phone mein install karne ke baad chalegi.')}
+  syn.cancel();const u=new SpeechSynthesisUtterance(h),v=syn.getVoices(),x=v.find(a=>/^hi/i.test(a.lang));if(v.length&&!x){u.text=t}else{u.lang='hi-IN';if(x)u.voice=x}
+  u.rate=.9;u.onend=unmark;u.onerror=e=>/interrupted|canceled/.test(e.error)?0:bad();syn.speak(u)}
+const sayMeal=(k,m)=>{const s=day(k)[m],e=ex(s).map(xn),n=nm(s);return ML(k,m).replace('Nashta','Nashte')+' mein '+(n||'abhi khali hai')+(e.length?(n?', saath mein ':'')+e.join(' aur '):'')};
+const sayDay=k=>`${k===today()?'Aaj ':k===add(today(),1)?'Kal ':''}${long(k)}. ${occOf(k)?OCC()[occOf(k)]+'. ':''}${slots(k).map(m=>sayMeal(k,m)).join('. ')}.`;
+const lisUI=()=>{$('lis').setAttribute('aria-pressed',!!S.lis);$('lbar').hidden=!S.lis};
+/* khaas din */
+function occSheet(k){cur={k};O={k,o:occOf(k)||'dawat',n:1};occDraw()}
+let O=null;
+function occDraw(){const E=Object.entries(OCC()),c=all().filter(d=>d.occ[O.o]?.length).length,e=add(O.k,O.n-1);
+  open('Khaas din: '+DAY[dow(O.k)]+' '+short(O.k),`<div class="lb" style="margin-top:4px">Kya mauqa hai</div><div class="chips wrap">${E.map(([i,n])=>`<button data-a="oo" data-o="${esc(i)}" aria-pressed="${O.o===i}">${esc(n)}</button>`).join('')}<button data-a="newOcc" style="color:var(--link)">+ Naya mauqa</button></div><div class="lb">Kitne din</div><div class="chips wrap">${[1,2,3,7,30].map(n=>`<button data-a="on" data-n="${n}" aria-pressed="${O.n===n}">${n} din</button>`).join('')}</div><p style="margin-top:14px;color:var(--soft)">${O.n>1?short(O.k)+' se '+short(e)+' tak. ':''}${c?c+' khaas dishes mein se menu banega.':'Is mauqe ki abhi koi dish nahi hai. Pehle dishes add karo.'}</p><div class="row">${c?'<button class="btn" data-a="oset">Khaas menu lagao</button>':''}<button class="btn two" data-a="oadd">Is mauqe ki dishes</button></div>${occOf(O.k)?'<button class="btn two" data-a="oclr" style="width:100%">Aam din kar do</button>':''}`)}
+function putOcc(keys,o,msg){const was=Object.fromEntries(keys.map(k=>[k,occOf(k)]));for(const k of keys)OV[k]=o;
+  const L=all(),W=make(keys,(s,k,m)=>!s||(!s.p&&(o?L.some(d=>rank(d,k,m)===3)||!rank(L.find(d=>d.id===s.id)||{meals:[],days:[],occ:{}},k,m):was[k]&&(m==='dopahar'||m==='raat'||m==='meetha'||!L.some(d=>d.id===s.id&&rank(d,k,m))))));
+  for(const k of keys){(W[k]??={}).occ=o;if(!o&&dow(k)!==5||o==='ramzan')W[k].meetha=null}
+  OV={};savePlan(W,msg)}
+
+/* dish ka form */
+const SM=['nashta','dopahar','raat','meetha'].map(m=>[m,MEAL[m]]),fget=f=>f.startsWith('occ:')?F.occ[f.slice(4)]||[]:F[f];
+const grp=(l,f,o,multi)=>`<div class="lb" id="l-${f}">${l}</div><div class="chips wrap" role="group" aria-labelledby="l-${f}">${o.map(([v,t])=>`<button data-a="fs" data-f="${f}" data-v="${v}" aria-pressed="${multi?fget(f).includes(v):F[f]===v}">${t}</button>`).join('')}</div>`;
+function form(){const t=$('dlg').scrollTop;
+  open('Dish badlo',`<div class="cur">${pic(F.name,F.type)}<span>${esc(F.name)}</span></div><label for="fn">Naam</label><input type="text" id="fn" value="${esc(F.name)}" autocomplete="off">${grp('Roz ke khane mein kab','meals',Object.entries(MEAL),1)}${F.meals.includes('saath')?'':grp('Jumma special','occ:jumma',SM,1)+`<div class="lb">Khaas mauqa</div><div class="chips wrap">${Object.entries(OCC()).map(([i,n])=>`<button data-a="fo" data-o="${esc(i)}" aria-pressed="${!!F.occ[i]?.length}">${esc(n)}</button>`).join('')}</div>`+Object.entries(OCC()).filter(([i])=>F.occ[i]?.length).map(([i,n])=>grp(esc(n)+' mein kab','occ:'+i,i==='ramzan'?[['nashta','Sehri'],['dopahar','Iftar'],['raat','Raat']]:SM,1)).join('')}${F.meals.includes('saath')?'':grp('Kis din (khali chhodo to koi bhi din)','days',[5,6,0,1,2,3,4].map(x=>[x,DAY[x]]),1)}${F.meals.includes('saath')?grp('Kis khane mein option dikhe','opt',[...['nashta','dopahar','raat'].map(x=>[x,MEAL[x]]),['iftar','Iftar']],1):grp('Iske saath hamesha kya hota hai','with',[...all().filter(d=>d.id!==F.id&&(d.meals.includes('saath')||F.with.includes(d.id)))].sort((a,b)=>a.name.localeCompare(b.name)).map(d=>[d.id,esc(d.name)]),1)+grp('Kitni baar','freq',Object.entries(FREQ))}${F.meals.includes('saath')?'':grp('Kis cheez ki hai','type',Object.entries(TYPE).filter(x=>x[0]!=='saath').map(([v,x])=>[v,x[0]]))}<label for="fp">Ek raat pehle ki tayyari</label><input type="text" id="fp" value="${esc(F.prep)}" placeholder="Jaise: chane bhigo do" autocomplete="off"><div class="row" style="margin-top:20px"><button class="btn" data-a="save">Save karo</button><button class="btn two" data-a="del">Dish hatao</button></div>`);$('dlg').scrollTop=t}
+const uid=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+/* wahi naam pehle se ho to sirf naya waqt ya mauqa jodo */
+function addDishes(L){const B=byName(),o={},I={},un=(a,b)=>[...new Set([...(a||[]),...(b||[])])];let c=0;
+  for(const d of L){const l=d.name.toLowerCase(),h=B[l];if(!h){const i=uid();o[i]=B[l]=clone(d);c++;continue}if(has(h,d))continue;
+    h.meals=un(h.meals,d.meals);h.occ={...h.occ};for(const k in d.occ)h.occ[k]=un(h.occ[k],d.occ[k]);if(h.id){if(!I[h.id])c++;I[h.id]=1;o[h.id]={meals:h.meals,days:h.days,occ:h.occ}}}
+  if(c)write('dishes',{items:o});return c}
+function added(n){undoF=null;if(!n)return toast('Ye dishes pehle se hain');if(S.cat==='saath')return toast(n+(n>1?' cheezein':' cheez')+' add ho gayi. Kisi khane mein "Aur jodo" dabao.');
+  const J=JM[S.cat],oc=S.cat.startsWith('o:')&&S.cat.slice(2);
+  const fut=Object.keys(M).filter(p=>p.startsWith('plan-')).flatMap(p=>Object.keys(M[p].days||{})).filter(k=>k>today()&&(J?dow(k)===5:!oc||occOf(k)===oc)).sort();
+  if(oc&&!fut.length)return toast(n+(n>1?' dishes':' dish')+' add ho gayi. Us din par "Khaas din banao" dabao.');
+  if(fut.length){undoL='Menu mein daalo';undoF=()=>savePlan(make(fut,(s,k,m)=>(!s||!s.p)&&(!J||m===J)),J?'Jumma ka naya menu ban gaya':oc?'Khaas menu ban gaya':'Kal se naya menu ban gaya')}else{undoL='Menu banao';undoF=()=>{const e=month(0).at(-1);savePlan(make(range(today(),num(e)-num(today())<14?month(1).at(-1):e),s=>!s));go('aaj')}}
+  toast(n+(n>1?' dishes add ho gayi':' dish add ho gayi'))}
+
+/* WhatsApp */
+const perKeys=p=>p==='aaj'?[today()]:p==='kal'?[add(today(),1)]:p==='din'?[S.k]:p==='hafta'?wkOf(S.k):month(S.mo);
+const perT=(p,w)=>w.length===1?`${DAY[dow(w[0])]} ${short(w[0])}`:p==='hafta'?`${short(w[0])} – ${short(w[6])}`:D(w[0]).toLocaleString('en',{month:'long'})+' '+w[0].slice(0,4);
+function text(p){const w=perKeys(p),one=w.length===1,L=['*Ghar ka menu, '+perT(p,w)+'*'];if(one&&occOf(w[0]))L.push('*'+OCC()[occOf(w[0])]+'*');
+  for(const k of w){const s=slots(k).filter(m=>day(k)[m]);if(!s.length)continue;
+    if(!one)L.push('','*'+DAY[dow(k)]+' '+short(k)+(occOf(k)?', '+OCC()[occOf(k)]:'')+'*');else L.push('');
+    if(p==='mahina')L.push(s.map(m=>full(day(k)[m])).join(' | '));else for(const m of s){L.push(ML(k,m)+': '+full(day(k)[m]));if(one&&opts(k,m).length)L.push('   chaho to: '+opts(k,m).map(d=>d.name).join(', '))}}
+  if(one){const j=p==='aaj'?add(w[0],1):w[0],pr=preps(j).map(x=>x.join(': '));if(pr.length)L.push('','*Ek raat pehle ki tayyari*',...pr)}
+  if(p==='mahina')L.splice(1,0,'Nashta | Dopahar | Raat');return L.join('\n')}
+function share(p){S.per=p;const t=text(p);
+  open('Menu bhejo',`<div class="chips wrap">${[...(p==='din'||S.k>add(today(),1)||S.k<today()?[['din',DAY[dow(S.k)]]]:[]),['aaj','Aaj'],['kal','Kal'],['hafta','Hafta'],['mahina','Mahina']].map(([v,l])=>`<button data-a="share" data-p="${v}" aria-pressed="${v===p}">${l}</button>`).join('')}</div><pre>${esc(t)}</pre><div class="row"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">WhatsApp kholo</a><button class="btn two" data-a="copy">Copy karo</button><button class="btn two" data-a="photo">Photo banao</button></div><div id="ph"></div>`)}
+async function photo(){
+  await document.fonts?.ready;const p=S.per,w=perKeys(p),W=1080,rh=w.length>7?66:w.length>1?112:210,c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=236+rh*w.length+20;
+  const f=(s,b=600)=>x.font=`${b} ${s}px Figtree,sans-serif`;
+  x.fillStyle='#fff';x.fillRect(0,0,W,c.height);x.fillStyle='#b1123c';x.fillRect(0,0,W,160);x.fillStyle='#ffb52e';x.fillRect(0,160,W,12);
+  x.fillStyle='#fff';x.textBaseline='middle';f(58,700);x.fillText('Ghar ka menu',40,62);f(34);x.fillText(perT(p,w),40,120);x.fillStyle='#2a0b14';
+  const X=[40,220,500,790],cw=[165,265,275,270];f(28);['Din',...(w.every(k=>occOf(k)==='ramzan')?['Sehri','Iftar']:['Nashta','Dopahar']),'Raat'].forEach((t,i)=>x.fillText(t,X[i],206));
+  w.forEach((k,i)=>{const y=236+i*rh,fri=dow(k)===5;x.fillStyle=k===today()&&w.length>1?'#ffb52e':fri?'#b1123c':i%2?'#f7f2f3':'#fff';x.fillRect(0,y,W,rh);x.fillStyle=fri&&!(k===today()&&w.length>1)?'#fff':'#2a0b14';
+    const put=(t,j)=>{let s=w.length>7?27:34,L;for(;s>15;s-=2){f(s);L=[''];for(const a of t.split(' ')){const u=(L.at(-1)+' '+a).trim();if(x.measureText(u).width<=cw[j]||!L.at(-1))L[L.length-1]=u;else L.push(a)}if(L.length*s*1.05<=rh-6&&L.every(l=>x.measureText(l).width<=cw[j]))break}
+      L.forEach((l,n)=>x.fillText(l,X[j],y+rh/2+(n-(L.length-1)/2)*s*1.05))};
+    put(DAY[dow(k)]+' '+(+k.slice(8))+(occOf(k)?' '+OCC()[occOf(k)].split(',')[0]:''),0);const d=day(k);['nashta','dopahar','raat'].forEach((m,j)=>put((full(d[m])||'–')+(m==='dopahar'&&d.meetha?' + '+nm(d.meetha):''),j+1))});
+  const u=c.toDataURL('image/png');$('ph').innerHTML='<img alt="Menu ki photo"><p style="margin-top:8px"></p>';$('ph').firstChild.src=u;$('ph').scrollIntoView({block:'start'});
+  const say=t=>{if($('ph'))$('ph').lastChild.textContent=t};
+  if(APP)return c.toBlob(z=>{shot=new File([z],'Ghar ka menu '+w[0]+'.png',{type:'image/png'});say('');$('ph').lastChild.innerHTML='<button class="btn" data-a="sendPh" style="width:100%">Photo bhejo</button>'},'image/png');
+  if(!dl)return say('Photo ko daba kar rakho aur save ya share karo.');
+  c.toBlob(async b=>{try{await dl.save({filename:'Ghar ka menu '+w[0]+'.png',data:b});say('Photo save ho gayi. Ab WhatsApp mein gallery se bhejo.')}catch{say('Photo save nahi hui. Photo ko daba kar rakho, ya screenshot le lo.')}},'image/png')}
+
+
+/* install wala app: file bhejna aur kholna */
+let shot=null,ask=null;
+async function send(f){if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e?.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();undoF=null;toast('File phone mein save ho gayi')}
+async function readFile(f){undoF=null;try{const d=JSON.parse(await f.text());if(!isO(d.dishes?.items))throw 0;
+    imp=d;open('File kholo',`<p>Is file mein ${Object.values(d.dishes.items).filter(x=>x&&!x.off&&x.name).length} dishes hain. Is phone ki dishes aur menu ki jagah ye aa jayegi.</p><div class="row"><button class="btn" data-a="impGo">Haan, badlo</button><button class="btn two" data-a="close">Rehne do</button></div>`)}catch{toast('Ye menu ki file nahi hai')}}
+let imp=null;
+function inst(){if(!APP||matchMedia('(display-mode: standalone)').matches||navigator.standalone||S.noInst)return $('inst').hidden=true;
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  $('inst').hidden=false;$('inst').innerHTML=`<div class="box" style="margin:0"><h3>App phone mein lagao</h3>${ask?'<button class="btn" data-a="instGo">Install karo</button>':`<p style="margin-top:6px">${ios?'Safari mein Share ka button dabao, phir "Add to Home Screen" chuno.':'Chrome ke menu (teen nuqte) mein "Install app" ya "Add to Home screen" dabao.'}</p>`}<button class="btn two" data-a="instNo">Baad mein</button></div>`}
+let lk='';
+/* sunne ka mode: pehli baar sunao, dobara dabane par kaam karo */
+document.addEventListener('click',e=>{if(!S.lis)return;const b=e.target.closest('button,a,label,.cur,input,textarea,h1,h2,h3,li,p,pre,.dc>div:first-child');if(!b)return;const a=b.dataset?.a;
+  if(['lis','say','undo'].includes(a))return;
+  const key=b.outerHTML.replace(/ class="[^"]*"/,'').slice(0,300);let t=b.getAttribute?.('aria-label')||b.placeholder||b.innerText;if(a==='slot')t=b.dataset.k?(b.closest('.dc')?'':'')+sayMeal(b.dataset.k,b.dataset.m):t;
+  if(key===lk||a==='close'||a==='tab'){lk='';if(a==='tab'||a==='close')speak(t);return}
+  lk=key;speak(t,b);if(b.matches('button,a,label,input,textarea')){e.preventDefault();e.stopImmediatePropagation();b.blur?.()}},true);
+const A={
+lis(){S.lis=!S.lis;lk='';try{localStorage.setItem('ajkp-lis',S.lis?'1':'')}catch{}lisUI();if(S.lis)speak('Sunne ka mode. Ek baar dabao to sunai dega, dobara dabao to khulega');else{unmark();tts?tts.stop().catch(()=>{}):syn?.cancel()}},
+say:(e,b)=>speak(e.m?sayMeal(e.k,e.m):sayDay(e.k),b.closest('.meal,.dc')||b),
+exp:()=>send(new File([JSON.stringify(base)],'ammi-menu.txt',{type:'text/plain'})),sendPh:()=>shot&&send(shot),
+impGo(){const old=base;base=imp;const put=()=>{try{localStorage.setItem('ajkp',JSON.stringify(base))}catch{}rebuild();draw()};close();put();undoF=()=>{base=old;put()};toast('Dishes aur menu aa gaye')},
+async instGo(){const a=ask;ask=null;await a.prompt();const r=await a.userChoice;if(r.outcome==='accepted')S.noInst=1;inst()},instNo(){S.noInst=1;inst()},
+tab:e=>go(e.t),close,din:e=>{S.k=e.k;draw()},wk:e=>{S.k=add(S.k,+e.n);if(S.tab==='aaj'&&wkOf(S.k).includes(today()))S.k=today();draw()},mo:e=>{S.mo+=+e.n;draw()},jump:e=>toDay(e.k),
+flt:e=>{S.f=e.v;draw()},cat:e=>{S.cat=e.v;S.aq='';draw()},
+pick(e,b){const k=S.cat+'|'+e.n;S.sel=S.sel.includes(k)?S.sel.filter(x=>x!==k):[...S.sel,k];b.setAttribute('aria-pressed',S.sel.includes(k));selBar()},
+selAdd(){if(!ready())return;const L=S.sel.map(x=>{const[c,n]=x.split('|');return libDish(libOf(c).find(d=>d.name===n),c)});S.sel=[];const n=addDishes(L);draw();added(n)},
+ownAdd(){if(!ready())return;const L=S.own.split(/[,\n،]+/).map(x=>x.trim().replace(/\s+/g,' ').slice(0,60)).filter(Boolean).map(x=>mk(x[0].toUpperCase()+x.slice(1),S.cat));if(!L.length){undoF=null;$('own').focus();return toast('Pehle dish ka naam likho')}S.own='';$('own').value='';$('own').blur();const n=addDishes(L);draw();added(n)},
+fillW:()=>fill(wkOf(S.k),'Menu ban gaya'),redoW:()=>redo(wkOf(S.k),'Naya menu ban gaya'),fillM:()=>fill(month(S.mo),'Menu ban gaya'),redoM:()=>redo(month(S.mo),'Naya menu ban gaya'),
+slot:e=>slotSheet(e.k,e.m),xs:e=>xSheet(e.k,e.m),tog:e=>ready()&&tog(e.k,e.m,e.e,1),xt(e){if(!ready())return;const n=e.e.startsWith('t:')&&!ex(day(cur.k)[cur.m]).includes(e.e);tog(cur.k,cur.m,e.e);if(n)$('fx').value='';xList();xBar()},
+always(){if(!ready())return;const s=day(cur.k)[cur.m],n=items()[s.id].name;write('dishes',{items:{[s.id]:{with:ex(s).filter(e=>!isLo(e))}}});undoF=null;xBar();draw();toast('Ab '+n+' ke saath har baar aayega')},
+set:e=>setSlot({id:e.id,t:items()[e.id].name,p:true,x:null},'Badal diya'),txt:e=>setSlot({id:'',t:e.t,p:true,x:null},'Likh diya'),clear:()=>setSlot(null,'Khali kar diya'),
+other(){if(!ready())return;const{k,m}=cur,s=make([k],(s,_,x)=>x===m,day(k)[m]?.id)[k]?.[m];if(!s)return undoF=null,toast('Is waqt ke liye aur dish nahi hai');savePlan({[k]:{[m]:s}});slotSheet(k,m)},
+undo(){const f=undoF;undoF=null;$('toast').hidden=true;f?.();draw()},
+edit(e){F={prep:'',...clone(all().find(d=>d.id===e.id))};form()},
+rout(){RT={d:'x',m:'dopahar'};routSheet()},rd(e){RT.d=e.v;routSheet()},rm(e){RT.m=e.v;routSheet()},
+rt(e){if(!ready())return;const k=RT.d+RT.m,L=rout()[k]||[];write('dishes',{rout:{[k]:L.includes(e.v)?L.filter(x=>x!==e.v):[...L,e.v]}});routSheet()},
+rs(){if(!ready())return;write('dishes',{rout:{side:rout().side===false}});routSheet()},
+rgo(){if(!ready())return;const f=Object.keys(M).filter(p=>p.startsWith('plan-')).flatMap(p=>Object.keys(M[p].days||{})).filter(k=>k>today()).sort();close();savePlan(make(f.length?f:range(add(today(),1),add(today(),30)),s=>!s||!s.p),'Kal se naya menu ban gaya')},
+occ:e=>occSheet(e.k),oo(e){O.o=e.o;occDraw()},on(e){O.n=+e.n;occDraw()},
+oset(){if(!ready())return;const{k,o,n}=O;close();putOcc(range(k,add(k,n-1)),o,OCC()[o]+' ka menu lag gaya')},
+oclr(){if(!ready())return;const{k}=O,o=occOf(k),ks=[];for(let x=k;occOf(x)===o&&ks.length<O.n;x=add(x,1))ks.push(x);close();putOcc(ks,'','Aam din kar diya')},
+oadd(){S.cat='o:'+O.o;S.aq='';close();go('add')},
+newOcc(){open('Naya mauqa',`<label for="on">Mauqe ka naam</label><input type="text" id="on" placeholder="Jaise: Aqiqah, Shaadi, Safar" maxlength="30" autocomplete="off"><button class="btn" data-a="saveOcc" style="width:100%;margin-top:14px">Add karo</button>`);$('on').focus()},
+saveOcc(){if(!ready())return;undoF=null;const n=$('on').value.trim().slice(0,30);if(!n)return toast('Mauqe ka naam likho');if(Object.values(OCC()).some(x=>x.toLowerCase()===n.toLowerCase()))return toast('Ye mauqa pehle se hai');const i='m'+uid();write('dishes',{occ:{[i]:{name:n}}});S.cat='o:'+i;close();go('add');toast('Ab "'+n+'" ki dishes add karo')},
+delOcc(e){if(!ready())return;const n=OCC()[e.o];write('dishes',{occ:{[e.o]:{off:true}}});S.cat='nashta';draw();undoF=()=>write('dishes',{occ:{[e.o]:{off:false}}});toast('"'+n+'" hata diya')},
+fo(e){const o=e.o;F.occ[o]=F.occ[o]?.length?[]:F.type==='meetha'?['meetha']:o==='ramzan'?['dopahar']:['dopahar','raat'];form()},
+fs(e){if(e.f.startsWith('occ:')){const o=e.f.slice(4),L=F.occ[o]||[];F.occ[o]=L.includes(e.v)?L.filter(x=>x!==e.v):[...L,e.v];form();return}const v=e.f==='days'?+e.v:e.v;if(Array.isArray(F[e.f]))F[e.f]=F[e.f].includes(v)?F[e.f].filter(x=>x!==v):[...F[e.f],v];else F[e.f]=v;form();$('dlgB').querySelector(`[data-f="${e.f}"][data-v="${e.v}"]`)?.focus({preventScroll:true})},
+save(){if(!ready())return;undoF=null;if(!F.name.trim())return toast('Dish ka naam likho');if(!F.meals.length&&!Object.values(F.occ).some(x=>x.length))return toast('Kab banti hai, wo chuno');const{id,...d}=F;write('dishes',{items:{[id]:{...d,name:d.name.trim()}}});close();draw();toast('Save ho gaya')},
+del(){if(!ready())return;const id=F.id,n=F.name;write('dishes',{items:{[id]:{off:true}}});
+  const ks=[];for(const p in M)if(p.startsWith('plan-'))for(const k in M[p].days||{})if(k>=today())ks.push(k);
+  close();savePlan(make(ks.sort(),s=>s?.id===id),n+' hata di');const f=undoF;undoF=()=>{write('dishes',{items:{[id]:{off:false}}});f?.()}},
+share:e=>share(e.p||(S.tab==='aaj'?S.k===today()?'aaj':S.k===add(today(),1)?'kal':'din':S.tab)),photo,async copy(){undoF=null;try{await navigator.clipboard.writeText(text(S.per));toast('Copy ho gaya. WhatsApp mein paste karo.')}catch{toast('Copy nahi hua. Upar ka text daba kar copy karo.')}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset,b);else if(e.target===$('dlg'))close()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='find')pickList();else if(t.id==='fx')xList();else if(t.id==='fn')F.name=t.value;else if(t.id==='fp')F.prep=t.value;else if(t.id==='own')S.own=t.value;else if(t.id==='aq'){S.aq=t.value;aGrid()}else if(t.id==='dq'){S.q=t.value;dGrid()}keep()});
+document.addEventListener('change',e=>{if(e.target.id==='impf'&&e.target.files[0]){readFile(e.target.files[0]);e.target.value=''}});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;inst()});addEventListener('appinstalled',()=>{S.noInst=1;inst()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='fn'||e.target.id==='fp')A.save();if(e.target.id==='on')A.saveOcc()}});
+/* ungli se agla ya pichla din */
+let tx=null;$('main').addEventListener('touchstart',e=>tx=S.tab==='aaj'?[e.touches[0].clientX,e.touches[0].clientY]:null,{passive:true});
+$('main').addEventListener('touchend',e=>{if(!tx)return;const x=e.changedTouches[0].clientX-tx[0],y=e.changedTouches[0].clientY-tx[1];if(Math.abs(x)>70&&Math.abs(y)<50){S.k=add(S.k,x<0?1:-1);draw()}tx=null},{passive:true});
+$('dlg').addEventListener('close',()=>{F=null;document.body.append($('toast'))});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&t!==S.tab)go(t)});
+let seen='',sday=today();const tick=()=>{const n=today()+nowMeal();if(seen&&n!==seen){if(S.k===sday)S.k=today();sday=today();draw()}seen=n};setInterval(tick,6e4);document.addEventListener('visibilitychange',tick);
+const hot=window.claude?.hot,keep=()=>hot?.snapshot?.(()=>({S,F}));keep();
+
+function note(t){$('note').hidden=!t;$('note').firstChild.textContent=t||''}
+async function start(d){
+  if(d?.S)S={...S,...d.S};const t=location.hash.slice(1);if(TABS.includes(t))S.tab=t;S.k??=today();
+  const tm=setTimeout(()=>note('Menu tak pahunch nahi pa rahe. Internet dekho, page khula rakho.'),10000);
+  const u=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);u('downloads').then(x=>dl=x);u('tts').then(x=>tts=x);try{S.lis=!!localStorage.getItem('ajkp-lis')}catch{}lisUI();
+  const stored=()=>{try{return JSON.parse(localStorage.getItem('ajkp'))}catch{}};
+  if(APP&&window.CLOUD){clearTimeout(tm);inst();db=await CLOUD.start({esc,open,close,toast:t=>{undoF=null;toast(t)},local:async()=>stored()?.dishes?stored():(await fetch('data.json')).json()})}else db=await u('db');
+  const done=()=>{clearTimeout(tm);note(local&&!APP?'Yahan jo likhoge wo sirf isi phone mein save hoga.':'');live=true;draw();inst();if(S.tab==='hafta')toDay(S.k);if(d?.F&&!F){F=d.F;d=null;form()}};
+  if(!db){local=true;try{base=JSON.parse(localStorage.getItem('ajkp'))||{}}catch{}if(APP&&!base.dishes){try{base=await(await fetch('data.json')).json();localStorage.setItem('ajkp',JSON.stringify(base))}catch{}}else if(APP)try{/* naye version ki nayi dishes jodo, purani ko mat chhedo */const n=await(await fetch('data.json')).json();if((n.dishes.v||0)>(base.dishes.v||0)){const N=new Set(Object.values(base.dishes.items).filter(x=>x&&!x.off).map(x=>x.name?.toLowerCase()));for(const i in n.dishes.items){const x=n.dishes.items[i];if(!(i in base.dishes.items)&&!x.off&&!N.has(x.name.toLowerCase()))base.dishes.items[i]=x}base.dishes.v=n.dishes.v;localStorage.setItem('ajkp',JSON.stringify(base))}}catch{}rebuild();if(APP)navigator.storage?.persist?.();return done()}
+  db.collection('ghar').onSnapshot(s=>{const b={};for(const x of s.docs)b[x.id]=clone(x.data()||{});base=b;rebuild();if(!s.metadata.fromCache&&!live)done();else draw()},()=>{clearTimeout(tm);live=false;note('Connection toot gaya. Page band kar ke dobara kholo.')});
+}
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
