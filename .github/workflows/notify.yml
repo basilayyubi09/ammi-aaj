@@ -1,9 +1,6 @@
 name: Notification
 on:
-  schedule:
-    # UTC. India mein subah 6:33 se raat 11:23 tak, har 10 minute.
-    # Menu wali notification din mein ek hi baar jati hai. Dawat aur naye phone ki khabar isi se jati hai.
-    - cron: '3-59/10 1-17 * * *'
+  # Khud chalne ka kaam ab Google Apps Script karta hai (apps-script/Code.gs). Ye sirf haath se chalane ke liye hai.
   workflow_dispatch:
     inputs:
       kind:
@@ -27,8 +24,3 @@ jobs:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
           KIND: ${{ inputs.kind }}
-      # Public repo mein 60 din kaam na ho to GitHub schedule band kar deta hai, ye use chalu rakhta hai
-      - run: gh workflow enable notify.yml || true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}

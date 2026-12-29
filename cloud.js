@@ -15,6 +15,9 @@ const kind = isIos ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' 
 const INP = 'display:block;width:100%;font:500 16px Figtree,sans-serif;min-height:48px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)';
 const link = (c, t) => `<button data-c="${c}" style="width:100%;margin-top:14px;color:var(--link)">${t}</button>`;
 
+/* bhejne wale ko jagao: wo khud database dekh kar sab ko notification bhejta hai */
+const wake = () => { if (cfg.wake) fetch(cfg.wake, { method: 'POST', mode: 'no-cors', keepalive: true }).catch(() => {}); };
+
 /* darwaza: link khola, request khud chali gayi, admin ne haan ki, bas */
 let screen = '';
 const box = (n, h) => { if (screen === n) return; screen = n; document.body.classList.add('gate'); $('main').innerHTML = `<div class="box" style="margin-top:20px">${h}</div>`; };
@@ -31,7 +34,7 @@ async function request() {
   try {
     const u = auth.currentUser || (await auth.signInAnonymously()).user;
     store.set('ammi-anon', u.uid);
-    await fs.doc('devices/' + u.uid).set({ name: '', ok: false, ua: kind, at: TS() });
+    await fs.doc('devices/' + u.uid).set({ name: '', ok: false, ua: kind, at: TS() }); wake();
   } catch (e) { fail(e); gateOut(); }
 }
 function gate() {
@@ -129,7 +132,7 @@ function post(k, T, done) {
   const v = $('pn')?.value.trim().slice(0, 40), b = fs.batch(), ids = [];
   if (v) { mine = { ...mine, name: v }; saveMine({ name: v }).catch(fail); }
   for (const [i, t] of T.entries()) { const r = fs.doc('board/' + Date.now().toString(36) + String.fromCharCode(97 + i) + Math.random().toString(36).slice(2, 9)); ids.push(r); b.set(r, { k, t, by: myName(), from: myId, at: TS(), ok: false }); }
-  b.commit().catch(fail); H.close();
+  b.commit().then(wake).catch(fail); H.close();
   H.toast(done, () => ids.forEach(r => r.delete().catch(fail)));
 }
 const tick = (id, ok) => canWrite() ? fs.doc('board/' + id).set({ ok, okBy: myName() }, { merge: true }).catch(fail) : H.toast('Is phone ko sirf dekhne ki ijazat hai');
@@ -263,7 +266,7 @@ window.CLOUD = {
   },
   /* dawat ya khaas din save hua: sab ko khabar */
   event(day, o, title, body) {
-    if (canWrite()) fs.doc('notices/' + day + '-' + (o === 'txt' ? 'txt' : 'occ')).set({ day, o, title: title.slice(0, 80), body: body.slice(0, 300), by: admin ? 'Admin' : (mine.name || ''), from: myId, at: TS() }).catch(() => {});
+    if (canWrite()) fs.doc('notices/' + day + '-' + (o === 'txt' ? 'txt' : 'occ')).set({ day, o, title: title.slice(0, 80), body: body.slice(0, 300), by: admin ? 'Admin' : (mine.name || ''), from: myId, at: TS() }).then(wake).catch(() => {});
   }
 };
 })();
