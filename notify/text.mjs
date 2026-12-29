@@ -14,12 +14,21 @@ function parts(G, k, m) {
 }
 const lines = (G, k) => { const o = G['plan-' + k.slice(0, 7)]?.days?.[k]?.occ, lab = { ...MEAL, ...(o === 'ramzan' ? { nashta: 'Sehri', dopahar: 'Iftar' } : {}) };
   return Object.keys(MEAL).map(m => [lab[m], parts(G, k, m)]).filter(x => x[1].length).map(([l, p]) => l + ': ' + p.map(x => x.name).join(' + ')); };
+const slotsOf = (G, k) => G['plan-' + k.slice(0, 7)]?.days?.[k] || {};
+/** Us din dawat ya khaas mauqa hai to uska naam */
+export function special(G, k) {
+  const d = slotsOf(G, k), o = d.occ;
+  if (o) return { dawat: 'dawat', khushi: 'khushi ka din' }[o] || OCC[o] || (!G.dishes?.occ?.[o]?.off && G.dishes?.occ?.[o]?.name) || '';
+  return Object.keys(MEAL).some(m => !d[m]?.id && d[m]?.t === 'Dawat hai') ? 'dawat' : '';
+}
 export function morning(G, k) {
-  const L = lines(G, k); if (!L.length) return null; const o = G['plan-' + k.slice(0, 7)].days[k].occ, on = o && (OCC[o] || G.dishes?.occ?.[o]?.name);
-  return { title: `Aaj ${dayName(k)} ka menu${on ? ', ' + on : ''}`, body: L.join('\n') };
+  const L = lines(G, k); if (!L.length) return null; const sp = special(G, k);
+  return { title: sp && sp !== 'Ramzan' ? `Aaj ${sp} hai` : `Aaj ${dayName(k)} ka menu`, body: L.join('\n') };
 }
 export function evening(G, k) {
   const n = next(k), L = lines(G, n), P = new Map(); for (const m in MEAL) for (const d of parts(G, n, m)) if (d.prep) P.set(d.name, d.prep);
+  const sp = special(G, n);
+  if (sp && sp !== 'Ramzan') return { title: `Kal ${sp} hai`, body: [...L, ...(P.size ? ['Aaj raat ki tayyari: ' + [...P].map(([a, b]) => `${a}: ${b}`).join(', ')] : [])].join('\n') };
   if (P.size) return { title: 'Aaj raat ye tayyari kar lo', body: [...P].map(([a, b]) => `${a}: ${b}`).join('\n') };
   return L.length ? { title: `Kal ${dayName(n)} ka menu`, body: L.join('\n') } : { title: 'Kal ka menu khali hai', body: 'App khol kar menu bana lo.' };
 }

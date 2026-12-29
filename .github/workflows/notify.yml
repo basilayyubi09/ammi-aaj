@@ -1,10 +1,9 @@
 name: Notification
 on:
   schedule:
-    # UTC. India mein subah 6:53 se 10:23 aur raat 7:53 se 11:23, har aadhe ghante.
-    # Har notification din mein ek hi baar jati hai, baaki koshishein sirf deri se bachne ke liye hain.
-    - cron: '23,53 1-4 * * *'
-    - cron: '23,53 14-17 * * *'
+    # UTC. India mein subah 6:33 se raat 11:23 tak, har 10 minute.
+    # Menu wali notification din mein ek hi baar jati hai. Dawat aur naye phone ki khabar isi se jati hai.
+    - cron: '3-59/10 1-17 * * *'
   workflow_dispatch:
     inputs:
       kind:
@@ -19,8 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm install --no-audit --no-fund
+        with: { node-version: 22, cache: npm, cache-dependency-path: notify/package-lock.json }
+      - run: npm ci --no-audit --no-fund
         working-directory: notify
       - run: node send.mjs
         working-directory: notify

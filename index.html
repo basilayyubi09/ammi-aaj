@@ -382,7 +382,13 @@ function occDraw(){const E=Object.entries(OCC()),c=all().filter(d=>d.occ[O.o]?.l
 function putOcc(keys,o,msg){const was=Object.fromEntries(keys.map(k=>[k,occOf(k)]));for(const k of keys)OV[k]=o;
   const L=all(),W=make(keys,(s,k,m)=>!s||(!s.p&&(o?L.some(d=>rank(d,k,m)===3)||!rank(L.find(d=>d.id===s.id)||{meals:[],days:[],occ:{}},k,m):was[k]&&(m==='dopahar'||m==='raat'||m==='meetha'||!L.some(d=>d.id===s.id&&rank(d,k,m))))));
   for(const k of keys){(W[k]??={}).occ=o;if(!o&&dow(k)!==5||o==='ramzan')W[k].meetha=null}
-  OV={};savePlan(W,msg)}
+  OV={};savePlan(W,msg);if(o)tell(keys[0],o)}
+const menuOf=k=>slots(k).filter(m=>full(day(k)[m])).map(m=>ML(k,m)+': '+full(day(k)[m])).join('\n');
+const occT=o=>({dawat:'Dawat',khushi:'Khushi ka din'})[o]||OCC()[o];
+/* dawat ki khabar sab phones ko */
+const tell=(k,o,m)=>k>=today()&&window.CLOUD?.event?.(k,o,(o==='txt'?'Dawat':occT(o))+': '+DAY[dow(k)]+' '+short(k)+(m?', '+ML(k,m).toLowerCase():''),menuOf(k));
+const hasDawat=k=>occOf(k)||slots(k).find(m=>day(k)[m]?.t==='Dawat hai'&&!day(k)[m].id);
+const upcoming=()=>{const t=today(),R=[];let p='';for(let k=t,i=0;i<60;i++,k=add(k,1)){const o=occOf(k),x=hasDawat(k);if(x&&!(o&&o===p))R.push({k,title:o?occT(o):'Dawat',body:menuOf(k),when:k===t?'Aaj':k===add(t,1)?'Kal':DAY[dow(k)]+' '+short(k)});p=o}return R.slice(0,8)};
 
 /* dish ka form */
 const SM=['nashta','dopahar','raat','meetha'].map(m=>[m,MEAL[m]]),fget=f=>f.startsWith('occ:')?F.occ[f.slice(4)]||[]:F[f];
@@ -461,7 +467,7 @@ ownAdd(){if(!ready())return;const L=S.own.split(/[,\n،]+/).map(x=>x.trim().repl
 fillW:()=>fill(wkOf(S.k),'Menu ban gaya'),redoW:()=>redo(wkOf(S.k),'Naya menu ban gaya'),fillM:()=>fill(month(S.mo),'Menu ban gaya'),redoM:()=>redo(month(S.mo),'Naya menu ban gaya'),
 slot:e=>slotSheet(e.k,e.m),xs:e=>xSheet(e.k,e.m),tog:e=>ready()&&tog(e.k,e.m,e.e,1),xt(e){if(!ready())return;const n=e.e.startsWith('t:')&&!ex(day(cur.k)[cur.m]).includes(e.e);tog(cur.k,cur.m,e.e);if(n)$('fx').value='';xList();xBar()},
 always(){if(!ready())return;const s=day(cur.k)[cur.m],n=items()[s.id].name;write('dishes',{items:{[s.id]:{with:ex(s).filter(e=>!isLo(e))}}});undoF=null;xBar();draw();toast('Ab '+n+' ke saath har baar aayega')},
-set:e=>setSlot({id:e.id,t:items()[e.id].name,p:true,x:null},'Badal diya'),txt:e=>setSlot({id:'',t:e.t,p:true,x:null},'Likh diya'),clear:()=>setSlot(null,'Khali kar diya'),
+set:e=>setSlot({id:e.id,t:items()[e.id].name,p:true,x:null},'Badal diya'),txt(e){const{k,m}=cur;setSlot({id:'',t:e.t,p:true,x:null},'Likh diya');if(e.t==='Dawat hai')tell(k,'txt',m)},clear:()=>setSlot(null,'Khali kar diya'),
 other(){if(!ready())return;const{k,m}=cur,s=make([k],(s,_,x)=>x===m,day(k)[m]?.id)[k]?.[m];if(!s)return undoF=null,toast('Is waqt ke liye aur dish nahi hai');savePlan({[k]:{[m]:s}});slotSheet(k,m)},
 undo(){const f=undoF;undoF=null;$('toast').hidden=true;f?.();draw()},
 edit(e){F={prep:'',...clone(all().find(d=>d.id===e.id))};form()},
@@ -503,7 +509,7 @@ async function start(d){
   const tm=setTimeout(()=>note('Menu tak pahunch nahi pa rahe. Internet dekho, page khula rakho.'),10000);
   const u=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);u('downloads').then(x=>dl=x);u('tts').then(x=>tts=x);try{S.lis=!!localStorage.getItem('ajkp-lis')}catch{}lisUI();
   const stored=()=>{try{return JSON.parse(localStorage.getItem('ajkp'))}catch{}};
-  if(APP&&window.CLOUD){clearTimeout(tm);inst();db=await CLOUD.start({esc,open,close,toast:t=>{undoF=null;toast(t)},local:async()=>stored()?.dishes?stored():(await fetch('data.json')).json()})}else db=await u('db');
+  if(APP&&window.CLOUD){clearTimeout(tm);inst();db=await CLOUD.start({esc,open,close,upcoming,today,toast:t=>{undoF=null;toast(t)},local:async()=>stored()?.dishes?stored():(await fetch('data.json')).json()})}else db=await u('db');
   const done=()=>{clearTimeout(tm);note(local&&!APP?'Yahan jo likhoge wo sirf isi phone mein save hoga.':'');live=true;draw();inst();if(S.tab==='hafta')toDay(S.k);if(d?.F&&!F){F=d.F;d=null;form()}};
   if(!db){local=true;try{base=JSON.parse(localStorage.getItem('ajkp'))||{}}catch{}if(APP&&!base.dishes){try{base=await(await fetch('data.json')).json();localStorage.setItem('ajkp',JSON.stringify(base))}catch{}}else if(APP)try{/* naye version ki nayi dishes jodo, purani ko mat chhedo */const n=await(await fetch('data.json')).json();if((n.dishes.v||0)>(base.dishes.v||0)){const N=new Set(Object.values(base.dishes.items).filter(x=>x&&!x.off).map(x=>x.name?.toLowerCase()));for(const i in n.dishes.items){const x=n.dishes.items[i];if(!(i in base.dishes.items)&&!x.off&&!N.has(x.name.toLowerCase()))base.dishes.items[i]=x}base.dishes.v=n.dishes.v;localStorage.setItem('ajkp',JSON.stringify(base))}}catch{}rebuild();if(APP)navigator.storage?.persist?.();return done()}
   db.collection('ghar').onSnapshot(s=>{const b={};for(const x of s.docs)b[x.id]=clone(x.data()||{});base=b;rebuild();if(!s.metadata.fromCache&&!live)done();else draw()},()=>{clearTimeout(tm);live=false;note('Connection toot gaya. Page band kar ke dobara kholo.')});

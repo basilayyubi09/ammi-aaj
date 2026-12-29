@@ -2,7 +2,7 @@
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
-import { ist, morning, evening } from './text.mjs';
+import { ist, morning, evening, special } from './text.mjs';
 
 if (!process.env.FIREBASE_SA) { console.log('FIREBASE_SA secret abhi nahi hai, kuch nahi bheja.'); process.exit(0); }
 initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) });
@@ -17,14 +17,26 @@ async function push(list, msg) {
   await Promise.all(r.responses.map((x, i) => /registration-token-not-registered|invalid-argument/.test(x.error?.code || '') ? db.doc('devices/' + L[i].id).set({ tok: null }, { merge: true }) : 0));
 }
 
+let G0; const menu = async () => G0 ??= Object.fromEntries((await db.collection('ghar').get()).docs.map(d => [d.id, d.data()]));
 const ref = db.doc('sys/sent'), sent = (await ref.get()).data() || {};
 if (kind && (process.env.KIND || sent[kind] !== key)) {
-  const G = Object.fromEntries((await db.collection('ghar').get()).docs.map(d => [d.id, d.data()]));
+  const G = await menu();
   const msg = kind === 'm' ? morning(G, key) : evening(G, key);
-  if (msg && await push(devs.filter(d => d.ok && d.noti?.[kind]), msg) !== false) { await ref.set({ [kind]: key }, { merge: true }); }
+  if (msg && await push(devs.filter(d => d.ok && d.noti?.[kind] !== false), msg) !== false) { await ref.set({ [kind]: key }, { merge: true }); }
 }
+// Dawat aur khaas din: save hone ke baad ek baar, lagane wale ke siwa sab ko
+const N = (await db.collection('notices').get()).docs.map(d => ({ id: d.id, ...d.data(), ms: d.get('at')?.toMillis?.() || 0 })), told = sent.notes || {}, keep = {};
+for (const n of N) {
+  if (n.day < key) { await db.doc('notices/' + n.id).delete(); continue; }
+  keep[n.id] = told[n.id] || 0;
+  // 2 minute ruk kar, taake galti se lagaya ho to wapas lene ka waqt mile
+  if (n.ms <= keep[n.id] || Date.now() - n.ms < 12e4) continue;
+  if (special(await menu(), n.day)) await push(devs.filter(d => d.ok && d.id !== n.from && d.noti?.d !== false), { title: n.title, body: n.body });
+  keep[n.id] = n.ms;
+}
+if (JSON.stringify(keep) !== JSON.stringify(told)) await ref.set({ ...sent, ...(await ref.get()).data(), notes: keep });
 const fresh = devs.filter(d => !d.ok && !d.blocked && !(sent.asked || []).includes(d.id));
 if (fresh.length && devs.some(d => d.admin && d.tok)) {
-  await push(devs.filter(d => d.admin), { title: 'Naya phone access maang raha hai', body: fresh.map(d => String(d.name).slice(0, 40)).join(', ') });
+  await push(devs.filter(d => d.admin), { title: 'Naya phone access maang raha hai', body: fresh.map(d => String(d.name || d.ua || 'Naam nahi likha').slice(0, 40)).join(', ') + '. Kholo aur accept karo.' });
   await ref.set({ asked: [...(sent.asked || []), ...fresh.map(d => d.id)].slice(-200) }, { merge: true });
 }
