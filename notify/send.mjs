@@ -2,7 +2,7 @@
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
-import { ist, morning, evening, special } from './text.mjs';
+import { ist, morning, evening, special, posts } from './text.mjs';
 
 if (!process.env.FIREBASE_SA) { console.log('FIREBASE_SA secret abhi nahi hai, kuch nahi bheja.'); process.exit(0); }
 initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) });
@@ -35,6 +35,12 @@ for (const n of N) {
   keep[n.id] = n.ms;
 }
 if (JSON.stringify(keep) !== JSON.stringify(told)) await ref.set({ ...sent, ...(await ref.get()).data(), notes: keep });
+// Lana hai aur elaan: likhne wale ke siwa sab ko, ek hi baar
+const B = (await db.collection('board').get()).docs.map(d => ({ id: d.id, ...d.data(), ms: d.get('at')?.toMillis?.() || 0 })), upto = sent.board || 0, top = Math.max(upto, ...B.map(p => p.ms));
+for (const { from, msg } of posts(B, upto)) await push(devs.filter(d => d.ok && d.id !== from && d.noti?.b !== false), msg);
+if (top > upto) await ref.set({ board: top }, { merge: true });
+// purani cheezein saaf: elaan 3 din, jo aa gaya wo 10 din
+for (const p of B) if (Date.now() - p.ms > (p.k === 'e' ? 3 : p.ok ? 10 : 1e4) * 864e5) await db.doc('board/' + p.id).delete();
 const fresh = devs.filter(d => !d.ok && !d.blocked && !(sent.asked || []).includes(d.id));
 if (fresh.length && devs.some(d => d.admin && d.tok)) {
   await push(devs.filter(d => d.admin), { title: 'Naya phone access maang raha hai', body: fresh.map(d => String(d.name || d.ua || 'Naam nahi likha').slice(0, 40)).join(', ') + '. Kholo aur accept karo.' });

@@ -21,6 +21,14 @@ export function special(G, k) {
   if (o) return { dawat: 'dawat', khushi: 'khushi ka din' }[o] || OCC[o] || (!G.dishes?.occ?.[o]?.off && G.dishes?.occ?.[o]?.name) || '';
   return Object.keys(MEAL).some(m => !d[m]?.id && d[m]?.t === 'Dawat hai') ? 'dawat' : '';
 }
+/** Lana hai aur elaan: ek bande ki cheezein ek hi notification mein */
+export function posts(B, since) {
+  const g = new Map();
+  for (const p of B.filter(p => !p.ok && p.ms > since).sort((a, b) => a.ms - b.ms)) {
+    const id = p.from + p.k + (p.k === 'e' ? p.id : ''); if (!g.has(id)) g.set(id, { k: p.k, from: p.from, by: p.by, tag: 'b' + p.id, t: [] }); g.get(id).t.push(p.t);
+  }
+  return [...g.values()].map(x => ({ from: x.from, msg: { title: x.k === 'l' ? 'Kuch lana hai' : x.by ? x.by + ' ka elaan' : 'Elaan', body: (x.t.join(', ') + (x.k === 'l' && x.by ? '\n' + x.by + ' ne likha' : '')).slice(0, 600), tag: x.tag } }));
+}
 export function morning(G, k) {
   const L = lines(G, k); if (!L.length) return null; const sp = special(G, k);
   return { title: sp && sp !== 'Ramzan' ? `Aaj ${sp} hai` : `Aaj ${dayName(k)} ka menu`, body: L.join('\n') };

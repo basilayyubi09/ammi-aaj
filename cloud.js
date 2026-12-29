@@ -5,7 +5,7 @@ if (!cfg.firebase?.apiKey) return;
 
 const $ = i => document.getElementById(i);
 const TS = () => firebase.firestore.FieldValue.serverTimestamp();
-let H, fs, auth, admin = false, myId = '', mine = {}, list = [], notes = null, resolve = null, sheet = '', unDev = null, unList = null, unNote = null;
+let H, fs, auth, admin = false, myId = '', mine = {}, list = [], notes = null, resolve = null, sheet = '', unDev = null, unList = null, unNote = null, posts = null, unPost = null;
 const asked = new Set();
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 
@@ -82,13 +82,60 @@ function enter() {
     if (old) { const n = notes.find(n => n.from !== myId && !old.has(n.id + ms(n.at))); if (n && sheet !== 'bell') H.toast(n.title); }
     badge(); if (sheet === 'bell') bell();
   }, () => {});
+  unPost ??= fs.collection('board').orderBy('at', 'desc').limit(80).onSnapshot(s => {
+    const old = posts && new Set(posts.map(p => p.id));
+    posts = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (old) { const n = groups(posts.filter(p => !old.has(p.id) && p.from !== myId && !p.ok))[0]; if (n) H.toast(n.title + ': ' + n.body); }
+    badge(); H.draw(); if (sheet === 'lana') lanaList(); else if (sheet === 'bell') bell();
+  }, () => { unPost = null; });
   badge(); autoPush();
   if (resolve) { resolve(db); resolve = null; }
 }
 
+/* lana hai aur elaan */
+const myName = () => admin ? mine.name || 'Admin' : mine.name || '';
+const noName = () => !mine.name || mine.name === 'Admin';
+const open_ = () => (posts || []).filter(p => p.k === 'l' && !p.ok).reverse();
+const elaans = () => (posts || []).filter(p => p.k === 'e' && Date.now() - ms(p.at) < 1728e5);
+/* ek saath likhi cheezein ek khabar */
+function groups(L) {
+  const G = [];
+  for (const p of L) { const g = G.at(-1); if (g && p.k === 'l' && g.k === 'l' && g.from === p.from && Math.abs(g.at - ms(p.at)) < 12e4) g.t.unshift(p.t); else G.push({ k: p.k, from: p.from, by: p.by, at: ms(p.at), t: [p.t] }); }
+  return G.map(g => ({ ...g, title: g.k === 'l' ? 'Kuch lana hai' : g.by ? g.by + ' ka elaan' : 'Elaan', body: g.t.join(', ') }));
+}
+const TICK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 4 4 8-8"/></svg>';
+const lrow = p => `<button class="lr${p.ok ? ' ok' : ''}" data-c="${p.ok ? 'pr' : 'pd'}" data-id="${H.esc(p.id)}" aria-label="${H.esc(p.t)}, ${p.ok ? 'phir se lana hai' : 'aa gaya'}"><i>${TICK}</i><span>${H.esc(p.t)}${p.ok ? (p.okBy ? `<small>${H.esc(p.okBy)} laya</small>` : '') : p.by ? `<small>${H.esc(p.by)}</small>` : ''}</span></button>`;
+const nameBox = () => noName() ? '<label for="pn">Aap ka naam (sirf ek baar)</label><input type="text" id="pn" maxlength="40" autocomplete="name">' : '';
+const COMMON = ['Doodh', 'Dahi', 'Anda', 'Pav', 'Pyaz', 'Tamatar', 'Aloo', 'Hara dhaniya', 'Hara mircha', 'Nimbu', 'Adrak', 'Lasun', 'Gosht', 'Chicken', 'Kheema', 'Tel', 'Atta', 'Chawal', 'Shakkar', 'Chai patti'];
+let pick = [];
+function lanaList() {
+  const L = open_(), D = (posts || []).filter(p => p.k === 'l' && p.ok).slice(0, 12), W = canWrite();
+  $('bl').innerHTML = (L.length ? `<div class="lb">Ye lana hai (${L.length})</div>${W ? '<p style="color:var(--soft)">Jo aa jaye us par dabao.</p>' : ''}${L.map(lrow).join('')}<div class="row"><a class="btn two" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('*Ye lana hai*\n' + L.map(p => '- ' + p.t).join('\n'))}">List WhatsApp pe bhejo</a></div>` : '')
+    + (D.length ? `<div class="lb">Aa gaya</div>${D.map(lrow).join('')}` : '');
+}
+function lana() {
+  sheet = 'lana'; pick = [];
+  H.open('Kya lana hai?', (canWrite() ? `<input type="text" id="pi" maxlength="300" placeholder="Doodh 2 litre, pav, dhaniya" aria-label="Kya lana hai, likho" autocomplete="off"><div class="chips wrap">${COMMON.map(t => `<button data-c="pt" data-v="${t}" aria-pressed="false">${t}</button>`).join('')}</div>${nameBox()}<button class="btn" data-c="ps" style="width:100%;margin-top:14px">Sab ko batao</button>` : '') + '<div id="bl"></div>');
+  lanaList();
+}
+function elaan() {
+  sheet = 'elaan';
+  H.open('Elaan', `<textarea id="pe" rows="3" maxlength="200" placeholder="Jaise: Kal subah 8 baje sab tayyar rehna" aria-label="Elaan likho"></textarea><div class="chips wrap">${['Mehmaan aa rahe hain', 'Aaj khana mat banana', 'Aaj khana bahar se aayega'].map(t => `<button data-c="pf" data-v="${t}">${t}</button>`).join('')}</div>${nameBox()}<button class="btn" data-c="pg" style="width:100%;margin-top:14px">Sab ko batao</button>`);
+  $('pe').focus();
+}
+function post(k, T, done) {
+  if (!canWrite()) return H.toast('Is phone ko sirf dekhne ki ijazat hai');
+  const v = $('pn')?.value.trim().slice(0, 40), b = fs.batch(), ids = [];
+  if (v) { mine = { ...mine, name: v }; saveMine({ name: v }).catch(fail); }
+  for (const [i, t] of T.entries()) { const r = fs.doc('board/' + Date.now().toString(36) + String.fromCharCode(97 + i) + Math.random().toString(36).slice(2, 9)); ids.push(r); b.set(r, { k, t, by: myName(), from: myId, at: TS(), ok: false }); }
+  b.commit().catch(fail); H.close();
+  H.toast(done, () => ids.forEach(r => r.delete().catch(fail)));
+}
+const tick = (id, ok) => canWrite() ? fs.doc('board/' + id).set({ ok, okBy: myName() }, { merge: true }).catch(fail) : H.toast('Is phone ko sirf dekhne ki ijazat hai');
+
 const wait = () => list.filter(d => !d.ok && !d.blocked);
 const seen = () => +store.get('ammi-seen') || 0;
-function badge() { const n = wait().length + (notes || []).filter(x => x.from !== myId && ms(x.at) > seen()).length, b = $('bn'); if (b) { b.hidden = !n; b.textContent = n; } }
+function badge() { const n = wait().length + (notes || []).filter(x => x.from !== myId && ms(x.at) > seen()).length + groups((posts || []).filter(p => !p.ok && p.from !== myId && ms(p.at) > seen())).length, b = $('bn'); if (b) { b.hidden = !n; b.textContent = n; } }
 
 function onUser(u) {
   unDev?.(); unList?.(); unDev = unList = null; mine = {}; admin = false;
@@ -119,7 +166,7 @@ function onUser(u) {
 
 /* notification khud chalu: phone ek baar ijazat poochta hai, uske liye pehla touch chahiye */
 const pushOk = () => cfg.vapidKey && 'Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator;
-const saveMine = d => fs.doc('devices/' + myId).set(admin ? { name: 'Admin', ok: true, admin: true, ...d } : d, { merge: true });
+const saveMine = d => fs.doc('devices/' + myId).set(admin ? { name: mine.name || 'Admin', ok: true, admin: true, ...d } : d, { merge: true });
 async function token() {
   const reg = await navigator.serviceWorker.ready, t = await firebase.messaging().getToken({ vapidKey: cfg.vapidKey, serviceWorkerRegistration: reg });
   if (t && t !== mine.tok) { mine = { ...mine, tok: t }; await saveMine({ tok: t }); }
@@ -154,11 +201,13 @@ function bell() {
   const upD = new Set(up.map(x => x.k)), N = (notes || []).filter(x => !upD.has(x.day) && x.day >= H.today());
   const state = !pushOk() ? (isIos && !standalone() ? 'iPhone par app ko Home Screen par lagaoge to notification aayegi.' : 'Is phone ya browser mein notification nahi chalti.')
     : Notification.permission === 'denied' ? 'Phone ne notification rok rakhi hai. Phone ki settings mein is app ki notification chalu karo.' : '';
+  const PG = groups((posts || []).filter(p => !p.ok && Date.now() - ms(p.at) < 1728e5)).slice(0, 8);
   H.open('Notification', (W.length ? `<div class="lb" style="margin-top:4px">Access maang rahe hain</div>${W.map(row).join('')}` : '')
+    + (PG.length ? `<div class="lb">Ghar ki khabar</div>${PG.map(g => item(g.title, g.body, (g.by ? g.by + ', ' : '') + ago(g.at), g.from !== myId && g.at > old)).join('')}` : '')
     + (up.length ? `<div class="lb">Khaas din</div>${up.map(x => { const m = (notes || []).find(q => q.day === x.k); return item(x.when + ': ' + x.title, x.body, m?.by ? m.by + ' ne lagaya, ' + ago(ms(m.at)) : '', m && m.from !== myId && ms(m.at) > old); }).join('')}` : '')
     + N.map(x => item(x.title, x.body, (x.by ? x.by + ', ' : '') + ago(ms(x.at)), x.from !== myId && ms(x.at) > old)).join('')
-    + (!W.length && !up.length && !N.length ? '<p class="empty">Abhi koi notification nahi. Dawat ya khaas din lagaoge to yahan aur sab ke phone par aayega.</p>' : '')
-    + `<div class="lb">Phone par kya kya aaye</div>${state ? `<p style="color:var(--soft)">${state}</p>` : `<div class="chips wrap">${chip('m', 'Subah aaj ka menu')}${chip('t', 'Raat ko kal ki tayyari')}${chip('d', 'Dawat aur khaas din')}</div>`}`
+    + (!W.length && !up.length && !N.length && !PG.length ? '<p class="empty">Abhi koi notification nahi. Dawat, elaan ya lane ki cheez likhoge to yahan aur sab ke phone par aayegi.</p>' : '')
+    + `<div class="lb">Phone par kya kya aaye</div>${state ? `<p style="color:var(--soft)">${state}</p>` : `<div class="chips wrap">${chip('m', 'Subah aaj ka menu')}${chip('t', 'Raat ko kal ki tayyari')}${chip('d', 'Dawat aur khaas din')}${chip('b', 'Lana hai aur elaan')}</div>`}`
     + (admin ? `${rest.length ? `<details${det ? ' open' : ''} style="margin-top:18px"><summary style="font-weight:700;min-height:44px;cursor:pointer">Ghar walon ke phone (${rest.length})</summary>${rest.map(row).join('')}</details>` : ''}
       <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Ammi aaj kaa pakaye ke: ghar ka menu. Link kholo, main access de dunga.\n' + location.href.split('#')[0])}">Ghar walon ko link bhejo</a></div><button data-c="out" style="width:100%;color:var(--soft)">Admin logout</button>` : ''));
   if (!first) $('dlg').scrollTop = top;
@@ -172,18 +221,39 @@ const C = {
   adm: gateAdmin, back() { screen = ''; auth.currentUser ? gateWait() : gate(); }, bell,
   nt(b) { const n = { ...mine.noti, [b.dataset.v]: mine.noti?.[b.dataset.v] === false }; mine = { ...mine, noti: n }; saveMine({ noti: n }).catch(fail); bell(); },
   do(b) { dev(b.dataset.id, { ok: true, blocked: false }); H.toast('Access de diya'); }, db: b => dev(b.dataset.id, { ok: false, blocked: true }), dw: b => dev(b.dataset.id, { w: !!b.dataset.v }),
+  pl: lana, pe: elaan,
+  pt(b) { const v = b.dataset.v; pick = pick.includes(v) ? pick.filter(x => x !== v) : [...pick, v]; b.setAttribute('aria-pressed', pick.includes(v)); },
+  pf(b) { $('pe').value = b.dataset.v; },
+  ps() {
+    const have = new Set(open_().map(p => p.t.toLowerCase())), all = [...pick, ...$('pi').value.split(/[,\n،]+/)].map(x => x.trim().replace(/\s+/g, ' ').slice(0, 60)).filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1));
+    if (!all.length) return H.toast('Pehle likho ya chuno ke kya lana hai');
+    const T = [...new Map(all.map(x => [x.toLowerCase(), x])).values()].filter(x => !have.has(x.toLowerCase())).slice(0, 20);
+    if (!T.length) return H.toast('Ye pehle se list mein hai');
+    post('l', T, 'List mein aa gaya, sab ko khabar jayegi');
+  },
+  pg() { const t = $('pe').value.trim().slice(0, 200); if (!t) return H.toast('Pehle elaan likho'); post('e', [t], 'Elaan ho gaya, sab ko khabar jayegi'); },
+  pd(b) { const id = b.dataset.id, p = posts.find(x => x.id === id); if (!p || !canWrite()) return tick(id, true); tick(id, true); H.toast(p.t + ' aa gaya', () => tick(id, false)); },
+  pr: b => tick(b.dataset.id, false),
+  px(b) { fs.doc('board/' + b.dataset.id).delete().catch(fail); H.toast('Elaan hata diya'); },
   async out() { sessionStorage.setItem('ammi-out', 1); await auth.signOut(); location.reload(); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) C[b.dataset.c](b); });
 document.addEventListener('submit', async e => { if (e.target.id !== 'af') return; e.preventDefault(); if (pushOk() && Notification.permission === 'default') askPush(); try { await auth.signInWithEmailAndPassword($('ae').value.trim(), $('ap').value); sessionStorage.removeItem('ammi-out'); } catch (x) { fail(x); } });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'gn') C.nm(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'gn') C.nm(); if (e.target.id === 'pi') C.ps(); });
 $('dlg').addEventListener('close', () => sheet = '');
 
 const st = document.createElement('style');
-st.textContent = '.gate nav,.gate #bhejo,.gate #strip,.gate #bell,.gate #inst{display:none!important}#bell{position:relative}#bn{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--zaf);color:#2a0b14;font-size:13px;line-height:22px;text-align:center}';
+st.textContent = '.lr{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;width:100%;min-height:48px;padding:6px 0;text-align:left;border-bottom:1px solid var(--line)}.lr i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--soft);display:grid;place-items:center}.lr i .ic{width:18px;opacity:0}.lr small,.el small{display:block;font-size:14px;font-weight:500;color:var(--soft)}.lr.ok span{color:var(--soft);text-decoration:line-through}.lr.ok i{background:var(--anaar);box-shadow:none;color:#fff}.lr.ok .ic{opacity:1!important}.el{display:flex;gap:10px;align-items:start;padding:12px 14px;border-radius:16px;background:light-dark(#fae3e9,#4a1626);margin-bottom:10px;font-weight:700;overflow-wrap:anywhere}.el p{flex:1;white-space:pre-line}.el button{width:44px;margin:-8px -8px -8px 0;font-size:22px}section.bd .row{margin:0}section.bd .btn{width:auto;margin:0;padding-inline:10px}section.bd .lr+.row{margin-top:12px}.gate nav,.gate #bhejo,.gate #strip,.gate #bell,.gate #inst{display:none!important}#bell{position:relative}#bn{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--zaf);color:#2a0b14;font-size:13px;line-height:22px;text-align:center}';
 document.head.append(st);
 
 window.CLOUD = {
+  board() {
+    if (!posts) return '';
+    const L = open_(), E = elaans(), W = canWrite(), e = H.esc; if (!W && !L.length && !E.length) return '';
+    return `<section class="box bd" style="margin-bottom:12px">${E.map(p => `<div class="el"><p>${e(p.t)}<small>${e((p.by ? p.by + ', ' : '') + ago(ms(p.at)))}</small></p>${admin || p.from === myId ? `<button data-c="px" data-id="${e(p.id)}" aria-label="Elaan hatao">×</button>` : ''}</div>`).join('')}
+      ${L.length ? `<h3>Ye lana hai</h3>${L.slice(0, 3).map(lrow).join('')}${L.length > 3 ? `<button data-c="pl" style="width:100%;color:var(--link)">Sab dekho (${L.length})</button>` : ''}` : ''}
+      ${W ? `<div class="row"><button class="btn two" data-c="pl">Kuch lana hai</button><button class="btn two" data-c="pe">Elaan karo</button></div>` : ''}</section>`;
+  },
   start(h) {
     H = h; firebase.initializeApp(cfg.firebase); auth = firebase.auth(); fs = firebase.firestore();
     fs.enablePersistence({ synchronizeTabs: true }).catch(() => {});
