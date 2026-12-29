@@ -15,7 +15,7 @@ const gateAsk = () => box(`<h2>Assalamu alaikum</h2><p style="margin:8px 0 14px"
 const gateWait = d => box(d.blocked
   ? '<h2>Ijazat nahi mili</h2><p style="margin-top:8px">Admin ne is phone ko access nahi diya hai.</p>'
   : `<h2>Admin ki ijazat ka intezaar</h2><p style="margin:8px 0 0">${H.esc(d.name)}, aapki request pahunch gayi. Admin haan karega to menu yahin khul jayega.</p>`);
-const gateAdmin = () => box(`<h2>Admin login</h2><form id="af" style="margin-top:12px"><label for="ae">Email</label><input type="email" id="ae" autocomplete="username" value="${H.esc(cfg.adminEmail)}" style="${INP}">
+const gateAdmin = () => box(`<h2>Admin login</h2><form id="af" style="margin-top:12px"><label for="ae">Email</label><input type="email" id="ae" autocomplete="username" style="${INP}">
   <label for="ap" style="margin-top:12px">Password</label><input type="password" id="ap" autocomplete="current-password" style="${INP}"><button class="btn">Login</button></form>
   <button data-c="back" style="width:100%;margin-top:14px;color:var(--link)">Wapas</button>`);
 const INP = 'display:block;width:100%;font:500 16px Figtree,sans-serif;min-height:48px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)';
@@ -66,16 +66,18 @@ function badge() { const n = wait().length, b = $('gb'); if (b) { b.hidden = !n;
 function onUser(u) {
   unDev?.(); unList?.(); unDev = unList = null; me = u;
   if (!u) return gateAsk();
-  admin = !u.isAnonymous && (u.email || '').toLowerCase() === cfg.adminEmail.toLowerCase();
-  if (!u.isAnonymous && !admin) { auth.signOut(); return H.toast('Ye admin ka email nahi hai'); }
-  if (admin) {
+  admin = false;
+  if (!u.isAnonymous) {
+    /* admin wahi hai jise database ke rules admin maanein */
     let k = localStorage.getItem('ammi-dev'); if (!k) { k = 'admin-' + Math.random().toString(36).slice(2, 10); localStorage.setItem('ammi-dev', k); }
     myId = k;
     unList = fs.collection('devices').onSnapshot(s => {
+      admin = true;
       list = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => !d.admin); mine = s.docs.find(d => d.id === myId)?.data() || {};
+      if (resolve || document.body.classList.contains('gate')) enter();
       badge(); if (sheet === 'set') settings();
-    }, fail);
-    return enter();
+    }, e => { if (e?.code === 'permission-denied') { auth.signOut(); H.toast('Ye account admin nahi hai'); } else fail(e); });
+    return;
   }
   myId = u.uid;
   let was = false;

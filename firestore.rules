@@ -1,9 +1,9 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Super admin: apna email yahan likho
+    // Super admin: Firebase Authentication > Users mein us account ka User UID
     function admin() {
-      return request.auth != null && request.auth.token.get('email', '') == 'ADMIN_EMAIL';
+      return request.auth != null && request.auth.uid == 'ADMIN_UID';
     }
     function me() {
       return get(/databases/$(database)/documents/devices/$(request.auth.uid)).data;
